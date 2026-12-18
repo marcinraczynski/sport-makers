@@ -43,7 +43,9 @@
 :root {
   --ink: #0B1026;
   --ink-2: #111839;
-  --accent: #25E3C8;
+  --accent: #3F8CFF;            /* płaski akcent: tekst na granacie, obrysy, połówki O */
+  --accent-grad: linear-gradient(70deg, #1F4DFF 30%, #19C8FF 115%); /* tła w akcencie */
+  --on-accent: #FFFFFF;
   --bg: #FFFFFF;
   --bg-soft: #F1F3F7;
   --text-2: #4A5270;
@@ -116,7 +118,7 @@ h1, h2, h3 { margin: 0; }
 .skip-link {
   position: absolute; left: 16px; top: -100px; z-index: 100;
   padding: 12px 20px; border-radius: var(--r-pill);
-  background: var(--accent); color: var(--ink); font-weight: 600;
+  background: var(--accent-grad); color: var(--on-accent); font-weight: 600;
 }
 .skip-link:focus { top: 16px; }
 
@@ -171,7 +173,7 @@ h1, h2, h3 { margin: 0; }
   transition: background-color .25s var(--ease), color .25s var(--ease), transform .25s var(--ease);
 }
 .btn--white { background: #FFFFFF; color: var(--ink); }
-.btn--white:hover { background: var(--accent); }
+.btn--white:hover { background: var(--accent-grad); color: var(--on-accent); }
 .btn--ink { background: var(--ink); color: #FFFFFF; }
 .btn--ink:hover { background: #1B2250; }
 .btn--block { display: flex; width: 100%; min-height: 58px; padding: 0 32px; font-size: 16px; }
@@ -237,6 +239,10 @@ h1, h2, h3 { margin: 0; }
   box-shadow: 0 12px 40px rgba(11, 16, 38, .18);
 }
 .site-header.is-stuck .site-header__logo img { height: 20px; }
+/* na szarym, przyklejonym pasku MAKERS jest białe (gradient ma tam za mały kontrast) */
+.site-header__logo .logo-stuck { display: none; }
+.site-header.is-stuck .site-header__logo .logo-full { display: none; }
+.site-header.is-stuck .site-header__logo .logo-stuck { display: block; }
 
 /* =========================================================
    1. HERO
@@ -290,8 +296,8 @@ h1, h2, h3 { margin: 0; }
 .tile { container-type: inline-size; }
 /* wszystkie trzy teksty w jednej linii: rozmiar liczony od szerokości kafelka (najdłuższy tekst ≈ 18,6 × rozmiar fontu; cqi = szerokość treści kafelka) */
 .tile__text { font-family: var(--font-head); font-size: clamp(17px, calc(100cqi / 18.8), 22px); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
-.tile--accent { background: var(--accent); color: var(--ink); }
-.tile--accent .tile__top .k { color: var(--ink); }
+.tile--accent { background: var(--accent-grad); color: var(--on-accent); }
+.tile--accent .tile__top .k { color: var(--on-accent); }
 .tile--accent .tile__icon { background: var(--ink); }
 
 /* Pasek „Zaufały nam” na dole hero */
@@ -305,7 +311,7 @@ h1, h2, h3 { margin: 0; }
 .trust__label { position: relative; flex: 0 0 auto; color: var(--ink); padding-bottom: 6px; }
 .trust__label::after {
   content: ""; position: absolute; left: 0; bottom: 0; width: 70%; height: 2px; border-radius: 2px;
-  background: var(--accent);
+  background: var(--accent-grad);
 }
 .trust__viewport { flex: 1 1 auto; min-width: 0; }
 .trust__list { display: flex; align-items: center; }
@@ -494,9 +500,9 @@ h1, h2, h3 { margin: 0; }
 .skill__icon {
   display: inline-flex; align-items: center; justify-content: center;
   width: 54px; height: 54px; border-radius: 16px;
-  background: var(--accent);
+  background: var(--accent-grad);
 }
-.skill__icon svg { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.skill__icon svg { fill: none; stroke: var(--on-accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .skill__no { color: var(--muted); }
 .skill__title { margin: 0 0 8px; font-family: var(--font-head); font-size: 22px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
 .skill p { font-size: 15px; color: var(--text-2); }
@@ -538,7 +544,7 @@ h1, h2, h3 { margin: 0; }
 .question { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 18px; }
 .question__no {
   flex: 0 0 34px; height: 34px; border-radius: var(--r-pill);
-  background: var(--accent); color: var(--ink);
+  background: var(--accent-grad); color: var(--on-accent);
   display: inline-flex; align-items: center; justify-content: center;
   font-family: var(--font-head); font-weight: 700; font-size: 15px;
 }
@@ -588,7 +594,7 @@ h1, h2, h3 { margin: 0; }
 }
 .stage__line::after {
   content: ""; position: absolute; inset: 0;
-  background: var(--accent);
+  background: var(--accent-grad);
   transform: scaleX(var(--fill, 0)); transform-origin: left center;
   transition: transform .5s var(--ease);
 }
@@ -725,16 +731,16 @@ h1, h2, h3 { margin: 0; }
 .footer__nav a:hover { color: #FFFFFF; }
 .footer__mark { width: 100%; max-width: 1080px; height: auto; margin: 0 auto; overflow: visible; }
 .footer__stroke { fill: none; stroke: rgba(255, 255, 255, .09); stroke-width: 1.7; }
-.footer__stroke--accent { stroke: rgba(37, 227, 200, .28); }
+.footer__stroke--accent { stroke: rgba(63, 140, 255, .28); }
 /* Poświata: krótki odcinek limonki krąży po obrysie (kopie ścieżek dodaje main.js) */
 .footer__glow path {
   fill: none;
-  stroke: rgba(37, 227, 200, .55);
+  stroke: rgba(63, 140, 255, .55);
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-dasharray: .06 .94;
   stroke-dashoffset: 1;
-  filter: drop-shadow(0 0 6px rgba(37, 227, 200, .55));
+  filter: drop-shadow(0 0 6px rgba(63, 140, 255, .55));
   animation: footer-glow 9s linear infinite;
   animation-delay: calc(var(--i, 0) * -.75s);
 }
@@ -956,7 +962,7 @@ h1, h2, h3 { margin: 0; }
    ========================================================= */
 .site-nav a::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 2px;
-  background: var(--accent);
+  background: var(--accent-grad);
   transform: scaleX(0); transform-origin: left center;
   transition: transform .3s var(--ease);
 }
