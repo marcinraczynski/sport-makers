@@ -1,22 +1,22 @@
 /* Boisko: piłkę można przeciągnąć w lewo/prawo, kliknąć połowę albo użyć strzałek. */
 (function () {
-  var field = document.querySelector('[data-field]');
-  if (!field) return;
-  var ball = field.querySelector('[data-ball]');
-  var halves = field.querySelectorAll('[data-side]');
-  var mobile = window.matchMedia('(max-width: 899px)');
+  var pitch = document.querySelector('[data-pitch]');
+  if (!pitch) return;
+  var ball = pitch.querySelector('[data-ball]');
+  var halves = pitch.querySelectorAll('[data-side]');
+  var mobile = window.matchMedia('(max-width: 1179px)');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var p = 0, touched = false;
   var texts = { '-1': 'Dla firm', '0': 'Obie strony', '1': 'Dla sportu' };
 
   function set(v) {
     p = Math.max(-1, Math.min(1, v));
-    field.style.setProperty('--p', p.toFixed(3));
+    pitch.style.setProperty('--p', p.toFixed(3));
     var r = Math.round(p);
     ball.setAttribute('aria-valuenow', r);
     ball.setAttribute('aria-valuetext', texts[r]);
   }
-  function travel() { return parseFloat(getComputedStyle(field).getPropertyValue('--travel')) || 80; }
+  function travel() { return parseFloat(getComputedStyle(pitch).getPropertyValue('--travel')) || 80; }
 
   /* przeciąganie */
   var drag = null;
@@ -24,7 +24,7 @@
     if (mobile.matches) return;
     drag = { x: e.clientX, p: p, moved: false };
     ball.setPointerCapture(e.pointerId);
-    field.classList.add('is-dragging');
+    pitch.classList.add('is-dragging');
     touched = true;
   });
   ball.addEventListener('pointermove', function (e) {
@@ -36,7 +36,7 @@
   });
   function end() {
     if (!drag) return;
-    field.classList.remove('is-dragging');
+    pitch.classList.remove('is-dragging');
     if (!drag.moved) set(0);
     else set(p < -0.35 ? -1 : p > 0.35 ? 1 : 0);
     drag = null;
@@ -67,7 +67,7 @@
   /* telefon: stan zależy od tego, która połowa jest na ekranie */
   function onScroll() {
     if (!mobile.matches) return;
-    var r = field.getBoundingClientRect();
+    var r = pitch.getBoundingClientRect();
     var t = (window.innerHeight * 0.5 - r.top) / r.height;   /* 0 = góra boiska, 1 = dół */
     set((t - 0.5) / 0.09);
   }
@@ -86,6 +86,6 @@
       setTimeout(function () { if (!touched) set(0.3); }, 1100);
       setTimeout(function () { if (!touched) set(0); }, 1700);
     }, { threshold: 0.5 });
-    io.observe(field);
+    io.observe(pitch);
   }
 })();
