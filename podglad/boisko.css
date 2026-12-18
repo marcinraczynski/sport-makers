@@ -1,0 +1,162 @@
+/* Podgląd: sekcja „Znamy obie strony gry” jako boisko z przesuwaną piłką. */
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+body { padding: 12px 0 80px; }
+
+.pitch {
+  --p: 0;                                   /* -1 = firmy, 0 = obie strony, 1 = sport */
+  --b: max(0, var(--p) * -1);               /* ile odsłonięte po stronie firm */
+  --s: max(0, var(--p));                    /* ile odsłonięte po stronie sportu */
+  --travel: 82px;                           /* droga piłki od środka */
+  position: relative;
+  display: grid; grid-template-columns: 1fr 300px 1fr; align-items: start;
+  min-height: 650px;
+  border-radius: var(--r-section);
+  background: var(--ink); color: #FFFFFF;
+  overflow: hidden;
+  transition: --p .8s var(--ease);
+  user-select: none; -webkit-user-select: none;
+}
+.pitch.is-dragging { transition: none; }
+.pitch.is-dragging, .pitch.is-dragging * { cursor: grabbing !important; }
+
+/* reflektor idzie za piłką */
+.pitch__light {
+  position: absolute; top: -30%; bottom: -30%; left: 50%; width: 70%;
+  margin-left: -35%;
+  background: radial-gradient(closest-side, rgba(36, 98, 255, .42), rgba(25, 200, 255, .08) 60%, transparent 100%);
+  transform: translateX(calc(var(--p) * 42%));
+  opacity: calc(.45 + (var(--b) + var(--s)) * .55);
+  pointer-events: none;
+}
+.pitch__lines { position: absolute; inset: 24px; border: 1.5px solid rgba(255, 255, 255, .16); border-radius: 10px; pointer-events: none; }
+.pitch__mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; margin-left: -.75px; background: rgba(255, 255, 255, .16); }
+.pitch__box { position: absolute; top: 29%; bottom: 29%; width: 52px; border: 1.5px solid rgba(255, 255, 255, .16); transition: border-color .4s var(--ease); }
+.pitch__box--l { left: -1.5px; border-left: 0; border-radius: 0 6px 6px 0; border-color: rgba(120, 170, 255, calc(.16 + var(--b) * .6)); }
+.pitch__box--r { right: -1.5px; border-right: 0; border-radius: 6px 0 0 6px; border-color: rgba(120, 170, 255, calc(.16 + var(--s) * .6)); }
+
+/* połowy */
+.pitch__half {
+  --a: 0;                                   /* odsłonięcie tej połowy */
+  --o: 0;                                   /* odsłonięcie drugiej połowy */
+  position: relative; display: flex; flex-direction: column; gap: 16px;
+  padding: 96px 8px 80px 140px;
+  opacity: calc(1 - var(--o) * .62);
+  cursor: pointer;
+}
+.pitch__half--biz { --a: var(--b); --o: var(--s); }
+.pitch__half--sport { --a: var(--s); --o: var(--b); padding: 96px 140px 80px 8px; }
+.pitch__half .k { color: var(--accent); }
+.pitch__title { font-size: clamp(30px, 2.6vw, 36px); letter-spacing: -.04em; }
+.pitch__half p { margin: 0; font-size: 14px; line-height: 1.6; color: rgba(255, 255, 255, .78); max-width: 310px; }
+
+.pitch__more { position: relative; margin-top: 10px; }
+.pitch__hint {
+  position: absolute; left: 0; top: 0;
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 36px; padding: 0 14px; border-radius: var(--r-pill);
+  border: 1px dashed rgba(255, 255, 255, .3);
+  font-size: 13px; color: rgba(255, 255, 255, .72);
+  opacity: calc(1 - (var(--a) + var(--o)) * 3);
+  pointer-events: none;
+}
+.pitch__hint i { font-style: normal; color: var(--accent); }
+
+.pitch__reveal { display: flex; flex-direction: column; gap: 18px; }
+.pitch__goal {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 12px;
+  min-height: 36px; padding: 0 16px 0 5px; border-radius: var(--r-pill);
+  background: var(--accent-grad);
+  font-family: var(--font-head); font-size: 14px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; white-space: nowrap;
+  opacity: clamp(0, var(--a) * 2.4 - .2, 1);
+  transform: translateY(calc((1 - min(1, var(--a) * 1.6)) * 14px));
+}
+.pitch__goal b { display: inline-flex; align-items: center; min-height: 26px; padding: 0 11px; border-radius: var(--r-pill); background: #FFFFFF; color: var(--ink); font-family: var(--font-head); font-stretch: 80%; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.pitch__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-size: 14px; }
+.pitch__list li {
+  display: flex; align-items: center; gap: 12px;
+  opacity: clamp(0, var(--a) * 3.2 - .5 - var(--i) * .42, 1);
+  transform: translateX(calc((1 - clamp(0, var(--a) * 3.2 - .5 - var(--i) * .42, 1)) * var(--from, -18px)));
+}
+.pitch__half--sport .pitch__list li { --from: 18px; }
+.pitch__list li i {
+  flex: 0 0 auto; display: grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1.5px solid var(--accent); color: #FFFFFF;
+  font-style: normal; font-family: var(--font-head); font-size: 12px; font-weight: 600;
+}
+
+/* środek: koło środkowe, piłka, podpis */
+.pitch__center { position: relative; align-self: stretch; display: grid; place-items: center; }
+.pitch__circle {
+  width: 268px; height: 268px; border-radius: 50%;
+  border: 1.5px solid transparent;
+  background: linear-gradient(#0D1330, #0D1330) padding-box, linear-gradient(70deg, rgba(31, 77, 255, .9), rgba(25, 200, 255, .9)) border-box;
+  box-shadow: 0 0 0 14px rgba(63, 140, 255, .06);
+}
+.pitch__ball {
+  position: absolute; left: 50%; top: 50%; z-index: 2;
+  width: 108px; height: 108px; margin: -74px 0 0 -54px;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  border-radius: 50%;
+  background: var(--accent-grad);
+  box-shadow: 0 14px 40px rgba(31, 77, 255, .5), inset 0 0 0 1px rgba(255, 255, 255, .25);
+  transform: translateX(calc(var(--p) * var(--travel)));
+  cursor: grab; touch-action: none;
+}
+.pitch__ball:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 4px; border-radius: 50%; }
+.pitch__o { flex: 0 0 auto; width: 42px; height: 42px; transform: rotate(calc(var(--p) * 180deg)); }
+.pitch__arrow { font-family: var(--font-head); font-size: 22px; line-height: 1; color: rgba(255, 255, 255, .8); margin-top: -3px; }
+.pitch__label {
+  position: absolute; left: 0; right: 0; top: 50%; margin-top: 46px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  text-align: center; pointer-events: none;
+}
+.pitch__win { font-family: var(--font-head); font-size: 30px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.pitch__sub { position: relative; display: grid; font-family: var(--font-head); font-stretch: 80%; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .65); }
+.pitch__sub span { grid-area: 1 / 1; white-space: nowrap; }
+.pitch__sub [data-sub="0"] { opacity: calc(1 - (var(--b) + var(--s)) * 2.5); }
+.pitch__sub [data-sub="-1"] { opacity: clamp(0, var(--b) * 2.5 - 1, 1); }
+.pitch__sub [data-sub="1"] { opacity: clamp(0, var(--s) * 2.5 - 1, 1); }
+
+@media (max-width: 1279px) {
+  .pitch { grid-template-columns: 1fr 268px 1fr; --travel: 70px; }
+  .pitch__circle { width: 244px; height: 244px; }
+  .pitch__box { width: 40px; }
+  .pitch__half { padding-left: 96px; }
+  .pitch__half--sport { padding-right: 96px; padding-left: 8px; }
+}
+
+/* Tablet i telefon: boisko w pionie, piłka toczy się razem z przewijaniem */
+@media (max-width: 1179px) {
+  .pitch { grid-template-columns: 1fr; min-height: 0; border-radius: 22px; --travel: 22px; transition: --p .35s linear; }
+  .pitch__lines { inset: 12px; }
+  .pitch__mid { left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 1.5px; margin: -.75px 0 0; }
+  .pitch__box, .pitch__box--l, .pitch__box--r { left: 24%; right: 24%; width: auto; height: 34px; top: -1.5px; bottom: auto; border-width: 1.5px; border-style: solid; border-top: 0; border-radius: 0 0 6px 6px; }
+  .pitch__box--r { top: auto; bottom: -1.5px; border-top: 1.5px solid; border-bottom: 0; border-radius: 6px 6px 0 0; border-color: rgba(120, 170, 255, calc(.16 + var(--s) * .6)); }
+  .pitch__light { left: 0; right: 0; width: auto; margin: 0; top: 50%; bottom: auto; height: 60%; transform: translateY(calc(-50% + var(--p) * 60%)); }
+  .pitch__half, .pitch__half--sport { padding: 76px 34px 40px; opacity: calc(1 - var(--o) * .35); cursor: default; }
+  .pitch__half--sport { padding: 40px 34px 80px; }
+  .pitch__title { font-size: 30px; }
+  .pitch__half p { max-width: none; }
+  .pitch__hint { display: none; }
+  .pitch__list li, .pitch__half--sport .pitch__list li { --from: 0px; }
+  .pitch__center { height: 250px; }
+  .pitch__circle { width: 220px; height: 220px; }
+  .pitch__ball { width: 88px; height: 88px; margin: -62px 0 0 -44px; transform: translateY(calc(var(--p) * var(--travel))); pointer-events: none; }
+  .pitch__o { width: 34px; height: 34px; }
+  .pitch__arrow { display: none; }
+  .pitch__label { margin-top: 30px; transform: translateY(calc(var(--p) * var(--travel))); }
+  .pitch__win { font-size: 26px; }
+  .pitch__sub [data-sub="0"] { display: none; }
+  .pitch__sub [data-sub="-1"] { opacity: clamp(0, 1 - var(--s) * 3, 1); }
+}
+
+@media (min-width: 700px) and (max-width: 1179px) {
+  .pitch__half, .pitch__half--sport { padding-inline: 72px; }
+  .pitch__half p { max-width: 460px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pitch { transition: none; }
+}

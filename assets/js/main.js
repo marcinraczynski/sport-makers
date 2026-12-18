@@ -1,6 +1,6 @@
 /* =========================================================
    Sport Makers – main.js
-   Menu, animacje GSAP + ScrollTrigger, suwak Win–Win, oś czasu „Jak działamy”.
+   Menu, animacje GSAP + ScrollTrigger, boisko „Dla kogo”, oś czasu „Jak działamy”.
    Bez jQuery. GSAP ładowany lokalnie z assets/js/vendor/.
    ========================================================= */
 (function () {
@@ -20,7 +20,7 @@
     initMenu();
     initStickyHeader(hasGsap);
     initCurrentSection();
-    initWinWin(hasGsap);
+    initPitch();
     initProcess(hasGsap);
     initTrust(hasGsap);
 
@@ -161,7 +161,6 @@
       aboutWords(still);
       splitPhotos(still);
       bulletOs(still);
-      matchCard(still);
       band(still);
       contact(still);
       footer(still);
@@ -277,30 +276,6 @@
     });
   }
 
-  /* Dla kogo – karta wjeżdża, kolumny pojawiają się po kolei */
-  function matchCard(still) {
-    var cols = gsap.utils.toArray('.match__col');
-    if (!cols.length) return;
-    if (still) return;
-    gsap.fromTo(cols, { opacity: 0, y: RISE }, {
-      opacity: function (i, el) { return el.style.opacity || 1; }, y: 0, duration: DUR, ease: EASE, stagger: 0.12,
-      clearProps: 'transform,opacity',
-      scrollTrigger: { trigger: '.match__cols', start: 'top 85%', once: true }
-    });
-    // zdjęcie lekko się oddala, a pas środkowy rozszerza w trakcie przewijania
-    var photo = document.querySelector('.match__photo');
-    if (photo) {
-      gsap.fromTo('.match__img', { scale: 1.12 }, { scale: 1, ease: 'none',
-        scrollTrigger: { trigger: photo, start: 'top bottom', end: 'center center', scrub: true } });
-      gsap.fromTo(photo, { '--narrow': '100px' }, { '--narrow': '0px', ease: 'none',
-        scrollTrigger: { trigger: photo, start: 'top bottom', end: 'center center', scrub: true } });
-    }
-    gsap.fromTo('.match__side', { opacity: 0 }, {
-      opacity: 1, duration: 0.6, stagger: 0.1,
-      scrollTrigger: { trigger: '.match__photo', start: 'top 75%', once: true }
-    });
-  }
-
   /* 9. Pasek ze zdjęciem – paralaksa, karty pytań, cyfry wskakują */
   function band(still) {
     var media = document.querySelector('.band__media');
@@ -411,186 +386,96 @@
   }
 
   /* =========================================================
-     7. SUWAK WIN–WIN (Dla kogo)
+     7. BOISKO (Dla kogo) – piłkę można przeciągnąć, kliknąć połowę albo użyć strzałek
      ========================================================= */
-  function initWinWin(hasGsap) {
-    var match = document.querySelector('[data-match]');
-    var box = document.querySelector('[data-winwin]');
-    var handle = document.querySelector('[data-winwin-handle]');
-    var label = document.querySelector('[data-winwin-label]');
-    if (!match || !box || !handle) return;
-    var photo = match.querySelector('.match__photo');
-    var colBiz = match.querySelector('[data-col="biz"]');
-    var colSport = match.querySelector('[data-col="sport"]');
-    var ends = box.querySelectorAll('.winwin__end');
-    var switches = match.querySelectorAll('[data-switch]');
-    var labelDefault = label ? label.innerHTML : '';
-    var state = { pos: 50 };
-    var target = 50;          // dokąd zmierza uchwyt podczas przeciągania (uchwyt dogania go płynnie)
-    var currentLabel = 'both';
-    var veilL = match.querySelector('.match__veil--left');
-    var veilR = match.querySelector('.match__veil--right');
-    var geo = { full: 0, max: 0 };
-    // kolumny zmieniają przezroczystość co klatkę – bez przejścia CSS, które by je opóźniało
-    [colBiz, colSport].forEach(function (c) { c.style.transition = 'none'; });
+  function initPitch() {
+    var pitch = document.querySelector('[data-pitch]');
+    if (!pitch) return;
+    var ball = pitch.querySelector('[data-ball]');
+    var halves = pitch.querySelectorAll('[data-side]');
+    var mobile = window.matchMedia('(max-width: 1179px)');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var p = 0, touched = false;
+    var texts = { '-1': 'Dla firm', '0': 'Obie strony', '1': 'Dla sportu' };
 
-    function measure() {
-      var w = photo.clientWidth;
-      var t = photo.clientHeight * 0.839;
-      geo.full = w / 2 + 120 + t / 2 + 160;   // tyle trzeba, żeby zasłona zniknęła całkiem
-      geo.max = Math.max(0, (box.clientWidth - handle.offsetWidth) / 2 - 8);
+    function set(v) {
+      p = Math.max(-1, Math.min(1, v));
+      pitch.style.setProperty('--p', p.toFixed(3));
+      var r = Math.round(p);
+      ball.setAttribute('aria-valuenow', r);
+      ball.setAttribute('aria-valuetext', texts[r]);
     }
-    function maxX() { return geo.max; }
+    function travel() { return parseFloat(getComputedStyle(pitch).getPropertyValue('--travel')) || 80; }
 
-    function render() {
-      var pos = state.pos;
-      var toBiz = clamp((50 - pos) / 50, 0, 1);     // 0..1
-      var toSport = clamp((pos - 50) / 50, 0, 1);
-      // zasłony i uchwyt przesuwamy transformem – to liczy karta graficzna, więc jest płynnie
-      if (veilL) veilL.style.transform = 'translate3d(' + (-toBiz * geo.full).toFixed(1) + 'px,0,0)';
-      if (veilR) veilR.style.transform = 'translate3d(' + (toSport * geo.full).toFixed(1) + 'px,0,0)';
-      handle.style.transform = 'translate3d(calc(-50% + ' + (((pos - 50) / 50) * geo.max).toFixed(1) + 'px),0,0)';
-      colSport.style.opacity = (1 - 0.55 * toBiz).toFixed(3);
-      colBiz.style.opacity = (1 - 0.55 * toSport).toFixed(3);
-      if (ends[0]) ends[0].style.opacity = (1 - toBiz).toFixed(3);
-      if (ends[1]) ends[1].style.opacity = (1 - toSport).toFixed(3);
-
-      var key = pos <= 25 ? 'biz' : pos >= 75 ? 'sport' : 'both';
-      if (key !== currentLabel) {
-        currentLabel = key;
-        if (label) {
-          if (key === 'both') label.innerHTML = labelDefault;
-          else label.textContent = key === 'biz' ? 'Dla firm' : 'Dla sportu';
-          if (hasGsap && !reduced()) gsap.fromTo(label, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3, ease: EASE });
-        }
-        match.classList.toggle('is-biz', key === 'biz');
-        match.classList.toggle('is-sport', key === 'sport');
-        handle.setAttribute('aria-valuetext', key === 'biz' ? 'Dla firm' : key === 'sport' ? 'Dla sportu' : 'Obie strony');
-        switches.forEach(function (b) {
-          var v = +b.getAttribute('data-switch');
-          b.setAttribute('aria-pressed', String((v === 0 && key === 'biz') || (v === 100 && key === 'sport')));
-        });
-      }
-      handle.setAttribute('aria-valuenow', String(Math.round(pos)));
-    }
-
-    // podążanie za palcem/myszą z lekką bezwładnością
-    var follow = 0;
-    function followLoop() {
-      var d = target - state.pos;
-      if (Math.abs(d) < 0.05) { state.pos = target; render(); follow = 0; return; }
-      state.pos += d * 0.25;
-      render();
-      follow = requestAnimationFrame(followLoop);
-    }
-    function chase() {
-      if (reduced()) { state.pos = target; render(); return; }
-      if (!follow) follow = requestAnimationFrame(followLoop);
-    }
-
-    function goTo(to, dur) {
-      to = clamp(to, 0, 100);
-      target = to;
-      cancelAnimationFrame(follow); follow = 0;
-      if (hasGsap && dur > 0 && !reduced()) {
-        gsap.to(state, { pos: to, duration: dur, ease: 'power3.out', overwrite: true, onUpdate: render });
-      } else {
-        if (hasGsap) gsap.killTweensOf(state);
-        state.pos = to;
-        render();
-      }
-    }
-    function snap() {
-      var p = target;
-      var t = p < 25 ? 0 : p > 75 ? 100 : 50;
-      if (reduced()) return;   // przy „mniej ruchu” bez docierania do punktów
-      goTo(t, 0.7);
-    }
-
-    // Przeciąganie: mysz i palec (Pointer Events)
-    var dragging = false, startX = 0, startPos = 50;
-    function onDown(e) {
-      if (e.button !== undefined && e.button !== 0) return;
-      dragging = true;
-      startX = e.clientX;
-      startPos = state.pos;
-      target = state.pos;
-      if (hasGsap) gsap.killTweensOf(state);
-      box.classList.add('is-dragging');
-      handle.setPointerCapture && handle.setPointerCapture(e.pointerId);
-      e.preventDefault();
-    }
-    function onMove(e) {
-      if (!dragging) return;
-      var mx = maxX() || 1;
-      target = clamp(startPos + ((e.clientX - startX) / mx) * 50, 0, 100);
-      chase();
-    }
-    function onUp() {
-      if (!dragging) return;
-      dragging = false;
-      box.classList.remove('is-dragging');
-      cancelAnimationFrame(follow); follow = 0;
-      state.pos = target;   // snap startuje z miejsca, w którym jest palec
-      snap();
-    }
-    handle.addEventListener('pointerdown', onDown);
-    handle.addEventListener('pointermove', onMove);
-    handle.addEventListener('pointerup', onUp);
-    handle.addEventListener('pointercancel', onUp);
-    handle.addEventListener('lostpointercapture', onUp);
-
-    // Kliknięcie w napis „Dla firm” / „Dla sportu” na pigułce
-    box.addEventListener('click', function (e) {
-      var end = e.target.closest('.winwin__end');
-      if (!end) return;
-      goTo(end.classList.contains('winwin__end--left') ? (state.pos === 0 ? 50 : 0) : (state.pos === 100 ? 50 : 100), 0.8);
+    /* przeciąganie */
+    var drag = null;
+    ball.addEventListener('pointerdown', function (e) {
+      if (mobile.matches) return;
+      drag = { x: e.clientX, p: p, moved: false };
+      ball.setPointerCapture(e.pointerId);
+      pitch.classList.add('is-dragging');
+      touched = true;
     });
-
-    // Klawiatura
-    handle.addEventListener('keydown', function (e) {
-      var step = e.shiftKey ? 25 : 10;
-      var t = null;
-      switch (e.key) {
-        case 'ArrowLeft': case 'ArrowDown': t = state.pos - step; break;
-        case 'ArrowRight': case 'ArrowUp': t = state.pos + step; break;
-        case 'PageDown': t = state.pos - 50; break;
-        case 'PageUp': t = state.pos + 50; break;
-        case 'Home': t = 0; break;
-        case 'End': t = 100; break;
-      }
-      if (t === null) return;
-      e.preventDefault();
-      goTo(t, 0.35);
+    ball.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 3) drag.moved = true;
+      /* piłka idzie 1:1 z palcem, a pełne odsłonięcie jest na końcu drogi */
+      set(drag.p + dx / travel());
     });
+    function end() {
+      if (!drag) return;
+      pitch.classList.remove('is-dragging');
+      if (!drag.moved) set(0);
+      else set(p < -0.35 ? -1 : p > 0.35 ? 1 : 0);
+      drag = null;
+    }
+    ball.addEventListener('pointerup', end);
+    ball.addEventListener('pointercancel', end);
 
-    // Przełączniki na telefonie
-    switches.forEach(function (b) {
-      b.addEventListener('click', function () {
-        var v = +b.getAttribute('data-switch');
-        var on = b.getAttribute('aria-pressed') === 'true';
-        goTo(on ? 50 : v, 0.8);
+    /* klik w połowę */
+    halves.forEach(function (h) {
+      h.addEventListener('click', function () {
+        if (mobile.matches) return;
+        var side = +h.getAttribute('data-side');
+        touched = true;
+        set(Math.round(p) === side ? 0 : side);
       });
     });
 
-    window.addEventListener('resize', function () { measure(); render(); });
-    if (window.ResizeObserver) new ResizeObserver(function () { measure(); render(); }).observe(photo);
-    measure();
-    render();
+    /* klawiatura */
+    ball.addEventListener('keydown', function (e) {
+      var r = Math.round(p);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { set(r - 1); e.preventDefault(); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { set(r + 1); e.preventDefault(); }
+      else if (e.key === 'Home') { set(-1); e.preventDefault(); }
+      else if (e.key === 'End') { set(1); e.preventDefault(); }
+      touched = true;
+    });
 
-    // Jednorazowe kiwnięcie uchwytem ±20 px, gdy sekcja pierwszy raz wejdzie w kadr
-    if (hasGsap) {
-      ScrollTrigger.create({
-        trigger: box, start: 'top 80%', once: true,
-        onEnter: function () {
-          if (reduced() || dragging || state.pos !== 50 || !box.offsetWidth) return;
-          var px = 20 / (maxX() || 1) * 50;   // 20 px w jednostkach 0–100
-          gsap.timeline({ onUpdate: render })
-            .to(state, { pos: 50 - px, duration: 0.35, ease: 'power2.out' }, 0.3)
-            .to(state, { pos: 50 + px, duration: 0.5, ease: 'power2.inOut' })
-            .to(state, { pos: 50, duration: 0.45, ease: 'power3.out' });
-        }
-      });
+    /* telefon: stan zależy od tego, która połowa jest na ekranie */
+    function onScroll() {
+      if (!mobile.matches) return;
+      var r = pitch.getBoundingClientRect();
+      var t = (window.innerHeight * 0.5 - r.top) / r.height;   /* 0 = góra boiska, 1 = dół */
+      set((t - 0.5) / 0.09);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    mobile.addEventListener('change', function () { if (mobile.matches) onScroll(); else set(0); });
+    onScroll();
+
+    /* podpowiedź: piłka raz się kołysze, gdy sekcja wejdzie na ekran */
+    if (!reduce && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return;
+        io.disconnect();
+        if (mobile.matches) return;
+        setTimeout(function () { if (!touched) set(-0.3); }, 500);
+        setTimeout(function () { if (!touched) set(0.3); }, 1100);
+        setTimeout(function () { if (!touched) set(0); }, 1700);
+      }, { threshold: 0.5 });
+      io.observe(pitch);
     }
   }
 
