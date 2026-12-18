@@ -239,6 +239,10 @@ h1, h2, h3 { margin: 0; }
   box-shadow: 0 12px 40px rgba(11, 16, 38, .18);
 }
 .site-header.is-stuck .site-header__logo img { height: 20px; }
+/* na szarym, przyklejonym pasku MAKERS jest białe (gradient ma tam za mały kontrast) */
+.site-header__logo .logo-stuck { display: none; }
+.site-header.is-stuck .site-header__logo .logo-full { display: none; }
+.site-header.is-stuck .site-header__logo .logo-stuck { display: block; }
 
 /* =========================================================
    1. HERO
