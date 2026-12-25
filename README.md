@@ -13,3 +13,8 @@ Statyczny HTML/CSS/JS według `design/V8.html` i `design/brief.md`.
 
 ## Podgląd lokalny
 `python3 -m http.server` w tym katalogu i otwórz http://localhost:8000 (fonty nie ładują się z `file://`).
+
+## Sekcja „Zobacz swoją markę w grze” (`#w-grze`)
+- Nazwa i kolor wpisane przez gościa trafiają na koszulkę, telebim i ekran telefonu (`[data-brand]`, zmienne `--brand` / `--on-brand`). Nazwa przechodzi też do pola „Firma lub organizacja” w formularzu.
+- Każda scena ma stały układ współrzędnych zdjęcia (szerokość 1600), JS tylko ją skaluje i kadruje (`data-x`, `data-y`, `data-zoom`). Perspektywa telebimu i telefonu to gotowe `matrix3d` w HTML: po zmianie zdjęcia trzeba je policzyć od nowa.
+- Zdjęcia: darmowa kolekcja Adobe Stock 351266669, 393242198, 1216697688. Rękawy koszulki: `tools/build-koszulka.py`.

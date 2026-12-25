@@ -1030,3 +1030,103 @@ h1, h2, h3 { margin: 0; }
 .anim .site-header__bar { opacity: 0; }
 .anim .hero__title .line > span { transform: translateY(105%); }
 
+
+/* =========================================================
+   W GRZE – nazwa i kolor gościa na trzech zdjęciach
+   Scena ma stały układ współrzędnych zdjęcia, JS tylko ją skaluje (--k) i kadruje.
+   ========================================================= */
+#w-grze { margin-bottom: var(--edge); }
+.play { --brand: #1F5DFF; --on-brand: #FFFFFF; }
+.play.container { padding-block: 88px; padding-inline: 28px; }
+.play__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px 48px; margin-bottom: 48px; }
+.play__form { flex: 0 1 520px; min-width: 0; }
+.play__label { display: block; margin-bottom: 12px; font-size: 15px; font-weight: 500; }
+.play__bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; background: #FFFFFF; border-radius: var(--r-pill); box-shadow: 0 12px 40px rgba(11, 16, 38, .08); }
+.play__input { flex: 1 1 auto; min-width: 0; height: 52px; padding: 0 20px; border: 0; background: none; border-radius: var(--r-pill); font: 600 18px/1.2 var(--font-head); letter-spacing: -.02em; color: var(--ink); }
+.play__input::placeholder { color: var(--muted); opacity: 1; }
+.play__input:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; border-radius: var(--r-pill); }
+.play__colors { display: flex; flex: 0 0 auto; }
+.play__colors label { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+.play__colors span { width: 28px; height: 28px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px transparent; transition: box-shadow .2s var(--ease), transform .2s var(--ease); }
+.play__colors label:hover span { transform: scale(1.1); }
+.play__colors input:checked + span { box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px var(--ink); }
+.play__colors input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 7px; }
+
+.play__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: repeat(2, 340px); gap: 14px; }
+.scene { position: relative; margin: 0; overflow: hidden; border-radius: var(--r-card); background: var(--ink); }
+.scene--shirt { grid-row: 1 / 3; }
+.scene .chip { left: 20px; bottom: 20px; }
+.scene__stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; -webkit-user-select: none; }
+.scene__stage > img { position: relative; width: 100%; height: 100%; max-width: none; }
+.play [data-brand] { display: block; white-space: nowrap; font-family: var(--font-head); font-weight: 800; font-style: normal; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; }
+
+.shirt__color {
+  position: absolute; inset: 0; background: var(--brand); transition: background-color .45s var(--ease);
+  -webkit-mask: url("../img/gra-koszulka-rekawy.webp") 0 0 / 100% 100%; mask: url("../img/gra-koszulka-rekawy.webp") 0 0 / 100% 100%;
+}
+.shirt__color img { width: 100%; height: 100%; max-width: none; mix-blend-mode: multiply; }
+.shirt__print {
+  position: absolute; left: 594px; top: 790px; width: 344px;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  color: #10162F; mix-blend-mode: multiply; opacity: .93; transform: rotate(.6deg);
+}
+.play .shirt__name { font-weight: 700; letter-spacing: 0; }
+.shirt__no { font: 800 236px/.82 var(--font-head); font-stretch: 88%; letter-spacing: -.03em; }
+
+.board {
+  position: absolute; left: 0; top: 0; width: 1000px; height: 640px; transform-origin: 0 0; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  background: var(--brand); color: var(--on-brand); transition: background-color .45s var(--ease), color .45s var(--ease);
+}
+.board::before { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, transparent 58%, rgba(255, 255, 255, .16) 58% 72%, transparent 72% 77%, rgba(255, 255, 255, .1) 77% 83%, transparent 83%); }
+.board::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(0, 0, 0, .18)); }
+.board > span { position: relative; }
+.board__sub { font: 500 46px/1 var(--font-head); letter-spacing: -.01em; }
+
+.app {
+  position: absolute; left: 0; top: 0; width: 390px; height: 800px; padding: 74px 22px 0; transform-origin: 0 0; overflow: hidden;
+  background: #FFFFFF; color: var(--ink); font-size: 16px;
+}
+.app__top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.app__top i { width: 40px; height: 40px; border-radius: 50%; background: var(--brand); transition: background-color .45s var(--ease); }
+.app__top b { font: 700 19px/1 var(--font-head); text-transform: uppercase; white-space: nowrap; }
+.app__post {
+  height: 330px; margin: 0 -22px 20px; padding: 26px 24px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+  background: linear-gradient(118deg, transparent 55%, rgba(255, 255, 255, .18) 55% 74%, transparent 74%) var(--brand); color: var(--on-brand);
+  transition: background-color .45s var(--ease), color .45s var(--ease);
+}
+.app__post span { font: 700 60px/.95 var(--font-head); letter-spacing: -.04em; }
+.app__line { height: 12px; margin-bottom: 12px; border-radius: 6px; background: var(--line); }
+.app__line--s { width: 60%; }
+.app__btn { margin-top: 20px; height: 56px; border-radius: 28px; display: grid; place-items: center; background: var(--ink); color: #FFFFFF; font: 600 19px/1 var(--font-head); }
+
+.play__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; margin-top: 36px; }
+.play__text { flex: 1 1 420px; max-width: 640px; font-size: 17px; color: var(--text-2); }
+.play__cta { min-height: 54px; padding: 0 28px; }
+
+.site-nav a { white-space: nowrap; }
+@media (min-width: 1024px) and (max-width: 1239.98px) { .site-nav { gap: 22px; font-size: 14px; } }
+
+/* Kontakt: osoba po drugiej stronie */
+.person { display: inline-flex; align-items: center; gap: 16px; align-self: flex-start; }
+.person img { width: 72px; height: 72px; border-radius: 20px; object-fit: cover; }
+.person > span { display: flex; flex-direction: column; gap: 2px; }
+.person b { font-family: var(--font-head); font-size: 19px; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; }
+.person > span > span { color: rgba(255, 255, 255, .8); transition: color .2s; }
+.person:hover > span > span { color: #FFFFFF; }
+
+@media (max-width: 1023.98px) {
+  .scene--phone .chip { bottom: auto; top: 20px; }
+  .play__grid { grid-template-rows: repeat(2, 280px); }
+  .play__form { flex-basis: 100%; }
+}
+@media (max-width: 767.98px) {
+  .play.container { padding: 64px 12px; }
+  .play__head, .play__foot { padding-inline: 8px; }
+  .play__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: 460px 260px 260px; }
+  .scene--shirt { grid-row: auto; }
+  .play__bar { flex-wrap: wrap; border-radius: 26px; padding: 8px; }
+  .play__input { flex-basis: 100%; }
+  .play__colors { width: 100%; justify-content: space-between; padding: 0 8px 4px; }
+  .play__cta { width: 100%; }
+}

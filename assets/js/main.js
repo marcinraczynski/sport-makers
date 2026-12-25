@@ -588,4 +588,61 @@
       };
     });
   }
+
+  /* „Zobacz swoją markę w grze”: nazwa i kolor gościa na zdjęciach */
+  (function play() {
+    var root = document.querySelector('[data-play]');
+    if (!root) return;
+    var input = root.querySelector('[data-play-name]');
+    var colors = root.querySelectorAll('input[name="play-color"]');
+    var brands = [].slice.call(root.querySelectorAll('[data-brand]'));
+    var plain = root.querySelector('[data-brand-text]');
+    var org = document.getElementById('f-org');
+    var orgAuto = '';
+
+    function frame(scene) { // kadr jak object-fit: cover, ale razem z nadrukami
+      var d = scene.dataset, stage = scene.querySelector('.scene__stage');
+      var w = scene.clientWidth, h = scene.clientHeight, W = +d.w, H = +d.h;
+      var k = Math.max(w / W, h / H) * (+d.zoom || 1);
+      var x = Math.min(0, Math.max(w - W * k, w / 2 - W * k * d.x));
+      var y = Math.min(0, Math.max(h - H * k, h / 2 - H * k * d.y));
+      stage.style.width = W + 'px'; stage.style.height = H + 'px';
+      stage.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + k + ')';
+    }
+    function name() {
+      var t = input.value.trim() || 'Twoja marka';
+      brands.forEach(function (el) {
+        el.textContent = t;
+        el.style.fontSize = el.dataset.size + 'px';
+        el.style.display = 'inline-block';
+        var w = el.offsetWidth; el.style.display = '';
+        if (w > +el.dataset.max) el.style.fontSize = Math.floor(el.dataset.size * el.dataset.max / w) + 'px';
+      });
+      plain.textContent = t;
+    }
+    function color(c) {
+      var n = parseInt(c.slice(1), 16);
+      var light = (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) > 150;
+      root.style.setProperty('--brand', c);
+      root.style.setProperty('--on-brand', light ? '#0B1026' : '#FFFFFF');
+    }
+    var scenes = [].slice.call(root.querySelectorAll('[data-scene]'));
+    scenes.forEach(frame);
+    if ('ResizeObserver' in window) {
+      var ro = new ResizeObserver(function (es) { es.forEach(function (e) { frame(e.target); }); });
+      scenes.forEach(function (s) { ro.observe(s); });
+    } else window.addEventListener('resize', function () { scenes.forEach(frame); });
+
+    input.addEventListener('input', function () {
+      name();
+      // wpisana nazwa trafia do formularza, o ile gość sam nic tam nie wpisał
+      if (org && org.value === orgAuto) { orgAuto = input.value.trim(); org.value = orgAuto; }
+    });
+    colors.forEach(function (c) {
+      c.addEventListener('change', function () { if (c.checked) color(c.value); });
+      if (c.checked) color(c.value);
+    });
+    name();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(name);
+  })();
 })();
