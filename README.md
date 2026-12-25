@@ -7,7 +7,7 @@ Statyczny HTML/CSS/JS według `design/V8.html` i `design/brief.md`.
 - `assets/css/main.css` – wszystkie style (tokeny na górze pliku)
 - `assets/js/main.js` – menu, animacje, suwak, oś czasu, formularz
 - `assets/js/vendor/` – GSAP 3.12.5 + ScrollTrigger (lokalnie)
-- `assets/fonts/` – Archivo (zmienna szerokość i grubość) i Inter, woff2, latin + latin-ext
+- `assets/fonts/` – Barlow Condensed (kursywa 700 i 800, tylko nagłówki) i Inter, woff2, latin + latin-ext
 - `assets/img/` – logo, przecięte O, zdjęcia (oryginały + WebP/AVIF 800/1400/2200), favicon, og-image
 - `tools/build-images.py` – generuje WebP/AVIF; uruchom ponownie po podmianie zdjęć (`python3 tools/build-images.py`)
 
