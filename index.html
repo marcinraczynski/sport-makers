@@ -23,7 +23,7 @@
 <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/avif" imagesrcset="assets/img/hero-stadion-800.avif 800w, assets/img/hero-stadion-1400.avif 1400w, assets/img/hero-stadion-2200.avif 2200w" imagesizes="100vw" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/main.css">
-<script>(function(d){d.classList.add('js','anim');setTimeout(function(){if(!window.gsap)d.classList.remove('anim');},4000);})(document.documentElement);</script>
+<script>(function(d){d.classList.add('js','anim');setTimeout(function(){if(!window.smReady)d.classList.remove('anim');},3000);})(document.documentElement);</script>
 <script src="assets/js/vendor/gsap.min.js" defer></script>
 <script src="assets/js/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/main.js" defer></script>
@@ -348,43 +348,40 @@
 <!-- ================= W GRZE (gość wpisuje nazwę i wybiera kolor) ================= -->
 <section class="block" id="w-grze">
   <div class="block__inner block__inner--soft">
-    <div class="play container" data-play>
-      <div class="play__head">
+    <div class="play" data-play>
+      <div class="play__head container">
         <div class="section-head section-head--flat">
           <span class="k reveal">W&nbsp;grze</span>
           <h2 class="h h2 reveal">Zobacz swoją<br><span class="gt">markę w&nbsp;grze</span></h2>
         </div>
-        <div class="play__form reveal">
-          <label class="play__label" for="play-name">Wpisz nazwę i&nbsp;wybierz kolor</label>
-          <div class="play__bar">
-            <input class="play__input" id="play-name" type="text" maxlength="16" placeholder="Nazwa Twojej marki" autocomplete="off" spellcheck="false" data-play-name>
-            <div class="play__colors" role="radiogroup" aria-label="Kolor marki">
-              <label style="--c:#1F5DFF"><input class="sr-only" type="radio" name="play-color" value="#1F5DFF" checked><span></span><b class="sr-only">Niebieski</b></label>
-              <label style="--c:#D9202E"><input class="sr-only" type="radio" name="play-color" value="#D9202E"><span></span><b class="sr-only">Czerwony</b></label>
-              <label style="--c:#0B8A50"><input class="sr-only" type="radio" name="play-color" value="#0B8A50"><span></span><b class="sr-only">Zielony</b></label>
-              <label style="--c:#FFC21A"><input class="sr-only" type="radio" name="play-color" value="#FFC21A"><span></span><b class="sr-only">Żółty</b></label>
-            </div>
-          </div>
-        </div>
+        <p class="play__text reveal">Wpisz nazwę i&nbsp;wybierz kolor. Od razu zobaczysz, jak Twoja marka wygląda na koszulce, na stadionie i&nbsp;w&nbsp;telefonie kibica.</p>
       </div>
 
-      <div class="play__grid">
-        <figure class="scene scene--shirt reveal" data-scene data-w="1600" data-h="1440" data-x="0.488" data-y="0.62" data-zoom="1.08">
+      <div class="play__stage reveal" data-play-stage>
+        <figure class="scene scene--shirt is-on" data-scene="koszulka" data-w="3200" data-h="1664" data-x="0.498" data-y="0.74" data-zoom="1.36" data-mzoom="1.12">
           <div class="scene__stage">
-            <img src="assets/img/gra-koszulka.webp" alt="Piłkarz tyłem, wychodzi z&nbsp;tunelu na stadion" width="1600" height="1440" decoding="async" fetchpriority="low">
-            <div class="shirt__color" aria-hidden="true"><img src="assets/img/gra-koszulka-rekawy.webp" alt="" width="1600" height="1440" decoding="async" fetchpriority="low"></div>
-            <div class="shirt__print" aria-hidden="true"><span class="shirt__name" data-brand data-max="290" data-size="92">TWOJA MARKA</span><span class="shirt__no">10</span></div>
+            <div class="layer layer--back">
+              <img src="assets/img/gra-stadion.webp" alt="Piłkarz wychodzi z&nbsp;tunelu na stadion, na plecach ma nazwę Twojej marki" width="2600" height="1352" decoding="async" fetchpriority="low">
+              <div class="led" aria-hidden="true"><div class="led__run" data-led></div></div>
+              <div class="led__glow" aria-hidden="true"></div>
+            </div>
+            <div class="layer layer--front" aria-hidden="true">
+              <img class="player" src="assets/img/gra-zawodnik.webp" alt="" width="1100" height="1374" decoding="async" fetchpriority="low">
+              <div class="shirt">
+                <div class="shirt__color"><img src="assets/img/gra-koszulka-rekawy.webp" alt="" width="1600" height="1440" decoding="async" fetchpriority="low"></div>
+                <div class="shirt__print"><span class="shirt__name" data-brand data-max="300" data-size="92">TWOJA MARKA</span><span class="shirt__no">10</span></div>
+              </div>
+            </div>
           </div>
-          <figcaption class="chip glass">Na koszulce</figcaption>
         </figure>
-        <figure class="scene scene--board reveal" data-scene data-w="1600" data-h="1067" data-x="0.6" data-y="0.45" data-zoom="1.12">
+        <figure class="scene scene--board" data-scene="stadion" data-w="1600" data-h="1067" data-x="0.5" data-y="0.32" data-zoom="1" data-mx="0.6" data-mzoom="1">
           <div class="scene__stage">
-            <img src="assets/img/gra-telebim.webp" alt="Telebim nad trybuną stadionu" width="1600" height="1067" decoding="async" fetchpriority="low">
+            <img src="assets/img/gra-telebim.webp" alt="Telebim nad trybuną stadionu, a&nbsp;na nim Twoja marka" width="2400" height="1600" decoding="async" fetchpriority="low">
+            <div class="board__glow" aria-hidden="true"></div>
             <div class="board" style="transform:matrix3d(0.9009569,0.2799253,0,0.0002220148,-0.01997842,0.8311132,0,-4.621214e-05,0,0,1,0,662,160,0,1)" aria-hidden="true"><span class="board__name" data-brand data-max="860" data-size="300">TWOJA MARKA</span><span class="board__sub">Partner główny</span></div>
           </div>
-          <figcaption class="chip glass">Na stadionie</figcaption>
         </figure>
-        <figure class="scene scene--phone reveal" data-scene data-w="1600" data-h="900" data-x="0.56" data-y="0.42" data-zoom="1">
+        <figure class="scene scene--phone" data-scene="telefon" data-w="1600" data-h="900" data-x="0.5" data-y="0.3" data-zoom="1.01" data-mx="0.62" data-mzoom="1">
           <div class="scene__stage">
             <div class="app" style="transform:matrix3d(1.027694,0.04345262,0,-7.618201e-07,-0.6730942,0.9182447,0,-0.000171159,0,0,1,0,969.632,163,0,1)" aria-hidden="true">
               <div class="app__top"><i></i><b data-brand-text>TWOJA MARKA</b></div>
@@ -392,13 +389,32 @@
               <div class="app__line"></div><div class="app__line app__line--s"></div>
               <div class="app__btn">Kup bilet</div>
             </div>
-            <img src="assets/img/gra-telefon.webp" alt="Kibic z&nbsp;telefonem w&nbsp;hali podczas meczu" width="1600" height="900" decoding="async" fetchpriority="low">
+            <img src="assets/img/gra-telefon.webp" alt="Kibic z&nbsp;telefonem w&nbsp;hali, na ekranie aplikacja z&nbsp;Twoją marką" width="1600" height="900" decoding="async" fetchpriority="low">
+            <div class="cube__glow" aria-hidden="true"></div>
           </div>
-          <figcaption class="chip glass">W&nbsp;telefonie kibica</figcaption>
         </figure>
+
+        <div class="play__bar">
+          <div class="play__views" role="group" aria-label="Gdzie pokazać markę">
+            <button class="view is-on" type="button" data-view="koszulka" aria-pressed="true"><span class="view__pic"></span><span class="view__label">Koszulka</span></button>
+            <button class="view" type="button" data-view="stadion" aria-pressed="false"><span class="view__pic"></span><span class="view__label">Stadion</span></button>
+            <button class="view" type="button" data-view="telefon" aria-pressed="false"><span class="view__pic"></span><span class="view__label">Telefon</span></button>
+          </div>
+          <div class="play__form">
+            <label class="sr-only" for="play-name">Nazwa Twojej marki</label>
+            <input class="play__input" id="play-name" type="text" maxlength="16" placeholder="Nazwa Twojej marki" autocomplete="off" spellcheck="false" data-play-name>
+            <div class="play__colors" role="radiogroup" aria-label="Kolor marki">
+              <label style="--c:#1F5DFF"><input class="sr-only" type="radio" name="play-color" value="#1F5DFF" checked><span></span><b class="sr-only">Niebieski</b></label>
+              <label style="--c:#D9202E"><input class="sr-only" type="radio" name="play-color" value="#D9202E"><span></span><b class="sr-only">Czerwony</b></label>
+              <label style="--c:#0B8A50"><input class="sr-only" type="radio" name="play-color" value="#0B8A50"><span></span><b class="sr-only">Zielony</b></label>
+              <label style="--c:#FFC21A"><input class="sr-only" type="radio" name="play-color" value="#FFC21A"><span></span><b class="sr-only">Żółty</b></label>
+              <label class="play__own" title="Własny kolor"><input type="color" value="#7A1FA2" aria-label="Własny kolor marki" data-play-own><span></span></label>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="play__foot">
+      <div class="play__foot container">
         <p class="play__text reveal">Strategia to początek. Projektujemy też to, co widzi kibic: identyfikację, stronę internetową, kampanię, media społecznościowe i&nbsp;oprawę na obiekcie.</p>
         <a class="btn btn--ink play__cta reveal" href="#kontakt" data-play-cta>Porozmawiajmy o&nbsp;Twojej marce</a>
       </div>
@@ -418,7 +434,7 @@
           <a class="contact__mail" href="mailto:kontakt@sportmakers.pl">kontakt@sportmakers.pl</a>
           </div>
         <a class="person reveal" href="tel:+48723963455">
-          <img src="assets/img/lukasz-banaszak.webp" alt="" width="144" height="144" loading="lazy" decoding="async">
+          <img src="assets/img/lukasz-banaszak.webp" alt="" width="388" height="480" loading="lazy" decoding="async">
           <span><b>Łukasz Banaszak</b><span>+48 723 963 455</span></span>
         </a>
         <div class="contact__next">
