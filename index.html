@@ -27,6 +27,7 @@
 <script src="assets/js/vendor/gsap.min.js" defer></script>
 <script src="assets/js/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/main.js" defer></script>
+<script src="assets/js/w-grze.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -354,65 +355,42 @@
           <span class="k reveal">W&nbsp;grze</span>
           <h2 class="h h2 reveal">Zobacz swoją<br><span class="gt">markę w&nbsp;grze</span></h2>
         </div>
-        <p class="play__text reveal">Wpisz nazwę i&nbsp;wybierz kolor. Od razu zobaczysz, jak Twoja marka wygląda na koszulce, na stadionie i&nbsp;w&nbsp;telefonie kibica.</p>
+        <p class="play__text reveal">Wpisz nazwę firmy albo wgraj logo. Zobaczysz cztery momenty sezonu, od podpisania umowy po transmisję.</p>
       </div>
 
       <div class="play__stage reveal" data-play-stage>
-        <figure class="scene scene--shirt is-on" data-scene="koszulka" data-w="3200" data-h="1664" data-x="0.498" data-y="0.74" data-zoom="1.36" data-mzoom="1.12">
-          <div class="scene__stage">
-            <div class="layer layer--back">
-              <img src="assets/img/gra-stadion.webp" alt="Piłkarz wychodzi z&nbsp;tunelu na stadion, na plecach ma nazwę Twojej marki" width="2600" height="1352" decoding="async" fetchpriority="low">
-              <div class="led" aria-hidden="true"><div class="led__run" data-led></div></div>
-              <div class="led__glow" aria-hidden="true"></div>
-            </div>
-            <div class="layer layer--front" aria-hidden="true">
-              <img class="player" src="assets/img/gra-zawodnik.webp" alt="" width="1100" height="1374" decoding="async" fetchpriority="low">
-              <div class="shirt">
-                <div class="shirt__color"><img src="assets/img/gra-koszulka-rekawy.webp" alt="" width="1600" height="1440" decoding="async" fetchpriority="low"></div>
-                <div class="shirt__print"><span class="shirt__name" data-brand data-max="300" data-size="92">TWOJA MARKA</span><span class="shirt__no">10</span></div>
-              </div>
-            </div>
-          </div>
-        </figure>
-        <figure class="scene scene--board" data-scene="stadion" data-w="1600" data-h="1067" data-x="0.5" data-y="0.32" data-zoom="1" data-mx="0.6" data-mzoom="1">
-          <div class="scene__stage">
-            <img src="assets/img/gra-telebim.webp" alt="Telebim nad trybuną stadionu, a&nbsp;na nim Twoja marka" width="2400" height="1600" decoding="async" fetchpriority="low">
-            <div class="board__glow" aria-hidden="true"></div>
-            <div class="board" style="transform:matrix3d(0.9009569,0.2799253,0,0.0002220148,-0.01997842,0.8311132,0,-4.621214e-05,0,0,1,0,662,160,0,1)" aria-hidden="true"><span class="board__name" data-brand data-max="860" data-size="300">TWOJA MARKA</span><span class="board__sub">Partner główny</span></div>
-          </div>
-        </figure>
-        <figure class="scene scene--phone" data-scene="telefon" data-w="1600" data-h="900" data-x="0.5" data-y="0.3" data-zoom="1.01" data-mx="0.62" data-mzoom="1">
-          <div class="scene__stage">
-            <div class="app" style="transform:matrix3d(1.027694,0.04345262,0,-7.618201e-07,-0.6730942,0.9182447,0,-0.000171159,0,0,1,0,969.632,163,0,1)" aria-hidden="true">
-              <div class="app__top"><i></i><b data-brand-text>TWOJA MARKA</b></div>
-              <div class="app__post"><span>Gramy<br>razem</span><b data-brand data-max="330" data-size="80">TWOJA MARKA</b></div>
-              <div class="app__line"></div><div class="app__line app__line--s"></div>
-              <div class="app__btn">Kup bilet</div>
-            </div>
-            <img src="assets/img/gra-telefon.webp" alt="Kibic z&nbsp;telefonem w&nbsp;hali, na ekranie aplikacja z&nbsp;Twoją marką" width="1600" height="900" decoding="async" fetchpriority="low">
-            <div class="cube__glow" aria-hidden="true"></div>
-          </div>
-        </figure>
-
+        <img class="play__poster" src="assets/img/gra-kadr.webp" alt="Wizualizacja: Twoja marka na ściance konferencji prasowej, na koszulce, na bandach stadionu i&nbsp;w&nbsp;transmisji" width="1600" height="853" loading="lazy" decoding="async">
+        <canvas class="play__canvas" data-play-canvas aria-hidden="true"></canvas>
+        <div class="play__copy" data-play-copy>
+          <div class="moment is-on"><h3><span data-play-label>Twoja marka</span> oficjalnie w&nbsp;grze</h3><p>Konferencja, komunikat, pierwsze pytania dziennikarzy. Przygotowujemy umowę, przekaz i&nbsp;oprawę tego dnia.</p></div>
+          <div class="moment"><h3><span data-play-label>Twoja marka</span> na piersi zespołu</h3><p>Najbliżej zawodnika i&nbsp;w&nbsp;każdym zdjęciu z&nbsp;meczu. Ustalamy miejsce, czas i&nbsp;wyłączność.</p></div>
+          <div class="moment"><h3><span data-play-label>Twoja marka</span> przy linii boiska</h3><p>Widzą Cię trybuny i&nbsp;kamery. Planujemy, kiedy, gdzie i&nbsp;z&nbsp;jakim przekazem pojawiasz się na bandach.</p></div>
+          <div class="moment"><h3><span data-play-label>Twoja marka</span> na antenie</h3><p>Ekspozycję da się policzyć. Po sezonie dostajesz raport, który możesz pokazać zarządowi.</p></div>
+        </div>
         <div class="play__bar">
-          <div class="play__views" role="group" aria-label="Gdzie pokazać markę">
-            <button class="view is-on" type="button" data-view="koszulka" aria-pressed="true"><span class="view__pic"></span><span class="view__label">Koszulka</span></button>
-            <button class="view" type="button" data-view="stadion" aria-pressed="false"><span class="view__pic"></span><span class="view__label">Stadion</span></button>
-            <button class="view" type="button" data-view="telefon" aria-pressed="false"><span class="view__pic"></span><span class="view__label">Telefon</span></button>
+          <div class="play__views">
+            <div class="play__tabs" role="group" aria-label="Moment sezonu">
+              <button class="view is-on" type="button" data-view="0" aria-pressed="true"><i></i>Ogłoszenie</button>
+              <button class="view" type="button" data-view="1" aria-pressed="false"><i></i>Koszulka</button>
+              <button class="view" type="button" data-view="2" aria-pressed="false"><i></i>Mecz</button>
+              <button class="view" type="button" data-view="3" aria-pressed="false"><i></i>Transmisja</button>
+            </div>
+            <button class="play__pause" type="button" data-play-pause aria-label="Zatrzymaj pokaz"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="pause" d="M6 4h3v12H6zM11 4h3v12h-3z"/><path class="go" d="M6 3.5v13l10-6.5z"/></svg></button>
           </div>
           <div class="play__form">
-            <label class="sr-only" for="play-name">Nazwa Twojej marki</label>
-            <input class="play__input" id="play-name" type="text" maxlength="16" placeholder="Nazwa Twojej marki" autocomplete="off" spellcheck="false" data-play-name>
+            <label class="sr-only" for="play-name">Nazwa Twojej firmy</label>
+            <input class="play__input" id="play-name" type="text" maxlength="22" placeholder="Nazwa Twojej firmy" autocomplete="off" spellcheck="false" data-play-name>
+            <label class="play__logo"><input class="sr-only" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" data-play-logo><span data-play-logo-text>Wgraj logo</span></label>
             <div class="play__colors" role="radiogroup" aria-label="Kolor marki">
               <label style="--c:#1F5DFF"><input class="sr-only" type="radio" name="play-color" value="#1F5DFF" checked><span></span><b class="sr-only">Niebieski</b></label>
-              <label style="--c:#D9202E"><input class="sr-only" type="radio" name="play-color" value="#D9202E"><span></span><b class="sr-only">Czerwony</b></label>
-              <label style="--c:#0B8A50"><input class="sr-only" type="radio" name="play-color" value="#0B8A50"><span></span><b class="sr-only">Zielony</b></label>
-              <label style="--c:#FFC21A"><input class="sr-only" type="radio" name="play-color" value="#FFC21A"><span></span><b class="sr-only">Żółty</b></label>
-              <label class="play__own" title="Własny kolor"><input type="color" value="#7A1FA2" aria-label="Własny kolor marki" data-play-own><span></span></label>
+              <label style="--c:#C8102E"><input class="sr-only" type="radio" name="play-color" value="#C8102E"><span></span><b class="sr-only">Czerwony</b></label>
+              <label style="--c:#00704A"><input class="sr-only" type="radio" name="play-color" value="#00704A"><span></span><b class="sr-only">Zielony</b></label>
+              <label class="play__own" title="Własny kolor"><input type="color" value="#F2A900" aria-label="Własny kolor marki" data-play-own><span></span></label>
             </div>
           </div>
         </div>
       </div>
+      <p class="play__note container" data-play-note>To wizualizacja. Logo zostaje w&nbsp;Twojej przeglądarce, niczego nie wysyłamy.</p>
 
       <div class="play__foot container">
         <p class="play__text reveal">Strategia to początek. Projektujemy też to, co widzi kibic: identyfikację, stronę internetową, kampanię, media społecznościowe i&nbsp;oprawę na obiekcie.</p>

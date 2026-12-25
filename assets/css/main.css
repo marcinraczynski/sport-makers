@@ -1081,105 +1081,57 @@ h1, h2, h3 { margin: 0; }
 .play__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px; margin-bottom: 44px; }
 .play__text { flex: 0 1 460px; font-size: 17px; color: var(--text-2); }
 
-/* Jedna duża scena, trzy ujęcia */
-.play__stage { position: relative; height: min(clamp(580px, 50vw, 900px), max(580px, 84vh)); overflow: hidden; border-radius: var(--r-card); background: var(--ink); isolation: isolate; }
-.play__stage::after { content: ""; position: absolute; inset: auto 0 0; height: 240px; z-index: 2; pointer-events: none; background: linear-gradient(0deg, rgba(11, 16, 38, .62), rgba(11, 16, 38, 0)); }
-.scene { position: absolute; inset: 0; margin: 0; overflow: hidden; opacity: 0; visibility: hidden; transform: scale(1.07); transition: opacity .7s ease, transform 1.4s var(--ease-cam), visibility 0s .7s; }
-.scene.is-on { opacity: 1; visibility: visible; transform: none; z-index: 1; transition: opacity .7s ease, transform 1.4s var(--ease-cam), visibility 0s; }
-.scene__stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; -webkit-user-select: none; }
-.scene__stage > img, .layer--back > img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; }
-.play [data-brand] { display: block; white-space: nowrap; font-family: var(--font-head); font-weight: 800; font-style: italic; line-height: 1; letter-spacing: 0; text-transform: uppercase; }
+/* Jedna scena, cztery momenty sezonu. Obraz składa w-grze.js (WebGL), pod spodem jest zwykłe zdjęcie. */
+.play__stage { position: relative; height: min(clamp(600px, 52vw, 900px), max(600px, 84vh)); overflow: hidden; border-radius: var(--r-card); background: var(--ink); color: #FFFFFF; isolation: isolate; }
+.play__poster, .play__canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; }
+.play__canvas { opacity: 0; transition: opacity .8s; }
+.play__stage.is-live .play__canvas { opacity: 1; }
+.play__stage::after { content: ""; position: absolute; inset: 35% 0 0; z-index: 1; pointer-events: none; background: linear-gradient(0deg, rgba(8, 11, 26, .9), rgba(8, 11, 26, .55) 45%, rgba(8, 11, 26, 0)); }
+.play__copy { position: absolute; z-index: 2; left: 40px; bottom: 136px; width: min(560px, calc(100% - 80px)); display: grid; align-items: end; }
+.moment { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
+.moment.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .7s .35s, transform .9s .35s var(--ease-cam), visibility 0s .35s; }
+.moment h3 { font: italic 800 clamp(30px, 3.2vw, 46px)/1.02 var(--font-head); text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
+.moment p { margin-top: 12px; max-width: 460px; font-size: 16px; line-height: 1.5; color: rgba(255, 255, 255, .82); }
 
-/* Koszulka: tło i zawodnik to osobne warstwy, --mx/--my przesuwa je względem siebie */
-.layer { position: absolute; inset: 0; transition: transform .5s var(--ease-cam); }
-.layer--back { transform: translate(calc(var(--mx, 0) * -6px), calc(var(--my, 0) * -3px)) scale(1.006); }
-.layer--front { transform: translate(calc(var(--mx, 0) * 7px), calc(var(--my, 0) * 3px)); }
-.player { position: absolute; left: 1140.5px; top: 529px; width: 909px; height: 1135.5px; max-width: none; }
-.shirt { position: absolute; left: 800px; top: 224.8px; width: 1600px; height: 1440px; }
-.shirt__color {
-  position: absolute; inset: 0; background: var(--brand); transition: background-color .45s var(--ease);
-  -webkit-mask: url("../img/gra-koszulka-rekawy.webp") 0 0 / 100% 100%; mask: url("../img/gra-koszulka-rekawy.webp") 0 0 / 100% 100%;
-}
-.shirt__color img { width: 100%; height: 100%; max-width: none; mix-blend-mode: multiply; }
-.shirt__print {
-  position: absolute; left: 594px; top: 782px; width: 344px;
-  display: flex; flex-direction: column; align-items: center; gap: 14px;
-  color: #10162F; mix-blend-mode: multiply; opacity: .9; transform: rotate(.6deg);
-}
-.play .shirt__name { font-weight: 700; }
-.shirt__no { font: italic 800 300px/.8 var(--font-head); letter-spacing: -.02em; margin-left: -20px; }
+.play__bar { position: absolute; z-index: 3; left: 40px; right: 28px; bottom: 28px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+.play__views { display: flex; align-items: center; gap: 14px; flex: 0 1 520px; min-width: 0; }
+.play__tabs { display: flex; gap: 14px; flex: 1 1 auto; min-width: 0; }
+.view { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 14px 0 0; border: 0; background: none; text-align: left; font: 500 14px/1.2 var(--font-body); letter-spacing: -.01em; color: rgba(255, 255, 255, .66); cursor: pointer; transition: color .25s; }
+.view i { display: block; height: 2px; margin-bottom: 10px; border-radius: 2px; background: linear-gradient(90deg, #FFFFFF calc(var(--t, 0) * 100%), rgba(255, 255, 255, .28) 0); }
+.view:hover, .view.is-on { color: #FFFFFF; }
+.view:focus-visible, .play__pause:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 4px; border-radius: 6px; }
+.play__pause { flex: 0 0 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: #FFFFFF; cursor: pointer; }
+.play__pause path { fill: currentColor; }
+.play__pause .go, .is-paused .play__pause .pause { display: none; }
+.is-paused .play__pause .go { display: block; }
 
-/* Bandy LED za zawodnikiem */
-.led { position: absolute; left: 463px; top: 1176px; width: 2268px; height: 100px; overflow: hidden; background: var(--brand); color: var(--on-brand); transition: background-color .45s var(--ease), color .45s var(--ease); filter: blur(1.4px) saturate(.92) brightness(.94); }
-.led::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .16), transparent 30% 70%, rgba(0, 0, 0, .3)), repeating-linear-gradient(90deg, transparent 0 376px, rgba(0, 0, 0, .35) 376px 378px); }
-.led__run { display: flex; width: max-content; height: 100%; align-items: center; font: italic 800 74px/1 var(--font-head); text-transform: uppercase; white-space: nowrap; animation: led 60s linear infinite; }
-.led__run span { padding-right: 150px; }
-@keyframes led { to { transform: translateX(-50%); } }
-.led__glow { position: absolute; left: 463px; top: 1276px; width: 2268px; height: 300px; background: linear-gradient(180deg, var(--brand), transparent); opacity: .2; }
-
-/* Telebim po zmroku: ekran świeci na otoczenie */
-.board {
-  outline: 1px solid transparent; position: absolute; left: 0; top: 0; width: 1000px; height: 640px; transform-origin: 0 0; overflow: hidden;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
-  background: var(--brand); color: var(--on-brand); transition: background-color .45s var(--ease), color .45s var(--ease);
-}
-.board::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, rgba(255, 255, 255, .2), transparent 60%), linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, .22)); }
-.board > span { position: relative; }
-.board__sub { font: 500 46px/1 var(--font-body); letter-spacing: -.01em; }
-.board__glow { position: absolute; inset: 0; background: radial-gradient(34% 46% at 58% 46%, var(--brand), transparent); opacity: .3; mix-blend-mode: screen; }
-
-.app {
-  position: absolute; left: 0; top: 0; width: 390px; height: 800px; padding: 74px 22px 0; transform-origin: 0 0; overflow: hidden;
-  background: #FFFFFF; color: var(--ink); font-size: 16px;
-}
-.app__top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-.app__top i { width: 40px; height: 40px; border-radius: 50%; background: var(--brand); transition: background-color .45s var(--ease); }
-.app__top b { font: 700 19px/1 var(--font-body); text-transform: uppercase; white-space: nowrap; }
-.app__post {
-  height: 330px; margin: 0 -22px 20px; padding: 26px 24px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
-  background: radial-gradient(120% 90% at 80% 0, rgba(255, 255, 255, .24), transparent 60%) var(--brand); color: var(--on-brand);
-  transition: background-color .45s var(--ease), color .45s var(--ease);
-}
-.app__post span { font: italic 800 88px/.88 var(--font-head); text-transform: uppercase; }
-.app__line { height: 12px; margin-bottom: 12px; border-radius: 6px; background: var(--line); }
-.app__line--s { width: 60%; }
-.app__btn { margin-top: 20px; height: 56px; border-radius: 28px; display: grid; place-items: center; background: var(--ink); color: #FFFFFF; font: 600 19px/1 var(--font-body); }
-.cube__glow { position: absolute; left: 645px; top: 90px; width: 346px; height: 140px; background: var(--brand); filter: blur(7px); opacity: .8; mix-blend-mode: hard-light; clip-path: polygon(-10% -20%, 106% -20%, 104% 44%, 86% 85%, 81% 120%, -10% 120%); transition: background-color .45s var(--ease); }
-
-/* Pasek sterowania na szkle */
-.play__bar { position: absolute; z-index: 3; left: 24px; right: 24px; bottom: 24px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
-.play__views { display: flex; gap: 10px; }
-.view { position: relative; width: 136px; height: 92px; padding: 0; border: 0; overflow: hidden; border-radius: 18px; background: var(--ink); color: #FFFFFF; cursor: pointer; box-shadow: 0 0 0 1px rgba(255, 255, 255, .28), 0 10px 30px rgba(11, 16, 38, .35); transition: box-shadow .25s var(--ease), transform .25s var(--ease); }
-.view:hover { transform: translateY(-3px); }
-.view.is-on { box-shadow: 0 0 0 2px #FFFFFF, 0 10px 30px rgba(11, 16, 38, .35); }
-.view:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 4px; }
-.view__pic { position: absolute; inset: 0; pointer-events: none; }
-.view__pic .scene { opacity: 1; visibility: visible; transform: none; transition: none; }
-.view__pic .led__run { animation: none; }
-.view__pic::after { content: ""; position: absolute; inset: 40% 0 0; z-index: 2; background: linear-gradient(0deg, rgba(11, 16, 38, .85), transparent); }
-.view__label { position: absolute; z-index: 3; left: 12px; bottom: 9px; font: 600 13px/1.2 var(--font-body); letter-spacing: -.01em; }
 .play__form {
-  display: flex; align-items: center; gap: 8px; flex: 0 1 540px; min-width: 0; padding: 8px 12px 8px 8px; border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), 0 16px 48px rgba(11, 16, 38, .3);
+  display: flex; align-items: center; gap: 6px; flex: 0 1 600px; min-width: 0; padding: 7px 10px 7px 7px; border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .26), 0 16px 48px rgba(11, 16, 38, .3);
 }
 .play__input { flex: 1 1 auto; min-width: 0; height: 52px; padding: 0 22px; border: 0; background: #FFFFFF; border-radius: var(--r-pill); font: 600 17px/1.2 var(--font-body); letter-spacing: -.02em; color: var(--ink); }
 .play__input::placeholder { color: var(--muted); opacity: 1; }
 .play__input:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 3px; }
+.play__logo { flex: 0 0 auto; max-width: 150px; height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: var(--r-pill); font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color .2s; }
+.play__logo span { overflow: hidden; text-overflow: ellipsis; }
+.play__logo:hover { background: rgba(255, 255, 255, .16); }
+.play__logo:focus-within { outline: 2px solid currentColor; }
 .play__colors { display: flex; flex: 0 0 auto; }
-.play__colors label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
-.play__colors span { width: 26px; height: 26px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px rgba(255, 255, 255, .55); transition: box-shadow .2s var(--ease), transform .2s var(--ease); }
+.play__colors label { position: relative; display: grid; place-items: center; width: 40px; height: 44px; cursor: pointer; }
+.play__colors span { width: 24px; height: 24px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px rgba(255, 255, 255, .55); transition: box-shadow .2s var(--ease), transform .2s var(--ease); }
 .play__colors label:hover span { transform: scale(1.1); }
 .play__colors input:checked + span, .play__own.is-on span { box-shadow: 0 0 0 3px rgba(11, 16, 38, .55), 0 0 0 5px #FFFFFF; }
 .play__colors input:focus-visible + span { outline: 2px solid #FFFFFF; outline-offset: 7px; }
 .play__own span { background: conic-gradient(from 210deg, #FF4D4D, #FFC21A, #2FCB74, #19C8FF, #1F4DFF, #C04DFF, #FF4D4D); }
 .play__own.is-on span { background: var(--brand); }
 .play__own input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.play__note { margin-top: 16px; font-size: 14px; color: var(--muted); }
 
 .play__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; margin-top: 36px; }
 .play__foot .play__text { flex: 1 1 420px; max-width: 640px; }
 .play__cta { min-height: 54px; padding: 0 28px; }
-@media (prefers-reduced-motion: reduce) { .led__run { animation: none; } .scene, .scene.is-on, .layer { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .moment, .moment.is-on, .play__canvas { transition: none; } }
 
 .site-nav a { white-space: nowrap; }
 @media (min-width: 1024px) and (max-width: 1239.98px) { .site-nav { gap: 22px; font-size: 14px; } }
@@ -1193,22 +1145,22 @@ h1, h2, h3 { margin: 0; }
 .person:hover > span > span { color: #FFFFFF; }
 
 @media (max-width: 1099.98px) {
-  .play__stage { height: auto; overflow: visible; background: none; border-radius: 0; isolation: auto; padding-top: clamp(460px, 78vw, 620px); }
-  .play__stage::after { display: none; }
-  .play__stage > .scene { inset: 0 0 auto; height: clamp(460px, 78vw, 620px); border-radius: var(--r-card); }
-  .play__bar { position: static; flex-direction: column; align-items: stretch; gap: 10px; margin-top: 10px; }
-  .view { flex: 1 1 0; width: auto; height: 96px; }
-  .view.is-on { box-shadow: 0 0 0 2px var(--soft, #F1F3F7), 0 0 0 4px var(--ink); }
-  .play__form { flex: none; background: #FFFFFF; box-shadow: 0 12px 40px rgba(11, 16, 38, .08); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .play__input:focus-visible, .play__colors input:focus-visible + span, .view:focus-visible { outline-color: var(--ink); }
-  .play__colors span { box-shadow: 0 0 0 3px #FFFFFF; }
-  .play__colors input:checked + span, .play__own.is-on span { box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px var(--ink); }
+  .play__stage { height: auto; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(430px, 74vw, 600px) 24px 24px; }
+  .play__poster, .play__canvas { height: clamp(520px, 88vw, 720px); }
+  .play__stage::after { inset: clamp(260px, 50vw, 460px) 0 0; background: linear-gradient(180deg, rgba(8, 11, 26, 0), rgba(8, 11, 26, .72) 150px, #080B1A 256px); }
+  .play__copy { position: relative; left: auto; bottom: auto; width: 100%; margin-top: -150px; min-height: 190px; }
+  .play__bar { position: relative; left: auto; right: auto; bottom: auto; flex-direction: column; align-items: stretch; gap: 18px; margin-top: 22px; }
+  .play__views, .play__form { flex: none; }
 }
 @media (max-width: 767.98px) {
   .play { padding: 64px 10px; }
   .play__head { margin-bottom: 28px; }
+  .play__stage { padding: 400px 16px 16px; }
+  .play__copy { min-height: 210px; }
+  .play__tabs { gap: 10px; }
+  .view { flex: 1 1 auto; font-size: 13px; }
   .play__form { flex-wrap: wrap; border-radius: 26px; padding: 8px; }
-  .play__input { flex-basis: 100%; background: var(--soft, #F1F3F7); }
-  .play__colors { width: 100%; justify-content: space-between; padding: 0 4px 2px; }
+  .play__input { flex-basis: 100%; }
+  .play__form { justify-content: space-between; }
   .play__cta { width: 100%; }
 }
