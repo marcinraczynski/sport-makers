@@ -452,7 +452,7 @@
     var next = section.querySelector('[data-process-next]');
     var n = stages.length;
     var active = 0;
-    var pinST = null;   // ScrollTrigger, gdy sekcja jest przyklejona
+    var pinST = null;   // położenie przyklejonej sekcji: { start, run }
     var navLock = false; // podczas przewijania strzałkami nie przełączamy etapów pośrednich
 
     function setActive(i) {
@@ -492,7 +492,7 @@
       i = clamp(i, 0, n - 1);
       if (pinST) {
         // ten sam przelicznik co w onUpdate: etap i ⇔ postęp i / (n - 1)
-        var y = pinST.start + (i / (n - 1)) * (pinST.end - pinST.start);
+        var y = window.scrollY + section.getBoundingClientRect().top + (i / (n - 1)) * pinST.run;
         setActive(i);
         navLock = true;
         smoothScrollTo(y, 0.8, function () { navLock = false; }, 'power2.out');   // scrub osi dodaje miękki start
@@ -506,44 +506,36 @@
 
     setActive(0);
 
-    if (!hasGsap) return;
-
-    // Komputer: przyklejenie sekcji i przesuw osi w poziomie
-    var mm = gsap.matchMedia();
-    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', function () {
-      section.classList.add('is-pinned');
-      viewport.scrollLeft = 0;
-      function distance() {
-        var vpRect = viewport.getBoundingClientRect();
-        var padL = parseFloat(getComputedStyle(viewport).paddingLeft) || 0;
-        var lastRight = stages[n - 1].offsetLeft + stages[n - 1].offsetWidth;   // względem tracka
-        // ostatnia karta kończy się przy prawej krawędzi kontenera (tam gdzie zaczyna się lewy margines)
-        return Math.max(0, padL + lastRight - (vpRect.width - padL));
-      }
-      var tween = gsap.to(track, {
-        x: function () { return -distance(); },
-        ease: 'none',
-        scrollTrigger: {
-          trigger: pin,
-          start: 'top top',
-          end: function () { return '+=' + Math.max(600, distance() * 1.1); },
-          pin: true,
-          scrub: 0.6,
-          invalidateOnRefresh: true,
-          anticipatePin: 1,
-          onUpdate: function (self) {
-            // etap aktywny = postęp przewijania podzielony na 5 równych części
-            if (!navLock) setActive(Math.round(self.progress * (n - 1)));
-          }
-        }
-      });
-      pinST = tween.scrollTrigger;
-      return function () {
-        pinST = null;
-        section.classList.remove('is-pinned');
-        gsap.set(track, { clearProps: 'transform' });
-        setActive(0);
-      };
-    });
+    // Komputer: sekcja przykleja się przez CSS (position: sticky), a przewijanie przesuwa oś w poziomie.
+    // Bez „pin” ze ScrollTriggera: tamto opierało się na zmierzonych pozycjach i przy zmianie wysokości strony etapy nachodziły na kolejną sekcję.
+    var mq = window.matchMedia('(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)');
+    if (!(window.CSS && CSS.supports && CSS.supports('overflow', 'clip'))) return;
+    var x = 0, loop = 0;
+    function measure() {
+      var padL = parseFloat(getComputedStyle(viewport).paddingLeft) || 0;
+      var last = stages[n - 1].offsetLeft + stages[n - 1].offsetWidth;
+      pinST.dist = Math.max(0, padL + last - (viewport.clientWidth - padL));
+      pinST.run = Math.max(600, pinST.dist * 1.1);
+      section.style.setProperty('--run', pinST.run + 180 + 'px');   // na końcu chwila na ostatni etap
+    }
+    function follow() {
+      loop = 0;
+      if (!pinST) return;
+      var p = clamp(-section.getBoundingClientRect().top / pinST.run, 0, 1), to = -p * pinST.dist;
+      x += (to - x) * 0.18;
+      if (Math.abs(to - x) < 0.3) x = to;
+      track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+      if (!navLock) setActive(Math.round(p * (n - 1)));
+      if (x !== to) loop = requestAnimationFrame(follow);
+    }
+    function ask() { if (pinST && !loop) loop = requestAnimationFrame(follow); }
+    function toggle() {
+      if (mq.matches && !pinST) { pinST = {}; section.classList.add('is-pinned'); viewport.scrollLeft = 0; measure(); ask(); }
+      else if (!mq.matches && pinST) { pinST = null; section.classList.remove('is-pinned'); track.style.transform = ''; x = 0; setActive(0); }
+    }
+    toggle();
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', function () { toggle(); if (pinST) { measure(); ask(); } });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (pinST) { measure(); ask(); } });
   }
 })();

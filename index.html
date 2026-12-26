@@ -346,7 +346,7 @@
   </div>
 </section>
 
-<!-- ================= W GRZE (gość wpisuje nazwę i wybiera kolor) ================= -->
+<!-- ================= W GRZE (gość wpisuje nazwę i wybiera dyscyplinę) ================= -->
 <section class="block" id="w-grze">
   <div class="block__inner block__inner--soft">
     <div class="play" data-play>
@@ -355,45 +355,44 @@
           <span class="k reveal">W&nbsp;grze</span>
           <h2 class="h h2 reveal">Zobacz swoją<br><span class="gt">markę w&nbsp;grze</span></h2>
         </div>
-        <p class="play__text reveal">Wpisz nazwę firmy albo wgraj logo. Zobaczysz cztery momenty sezonu, od podpisania umowy po transmisję.</p>
+        <div class="play__ask reveal">
+          <label class="play__text" for="play-name">Wpisz nazwę firmy albo wgraj logo i&nbsp;sprawdź je w&nbsp;siedmiu dyscyplinach.</label>
+          <div class="play__form">
+            <input class="play__input" id="play-name" type="text" maxlength="22" placeholder="Nazwa Twojej firmy" autocomplete="off" spellcheck="false" data-play-name>
+            <label class="play__logo"><input class="sr-only" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" data-play-logo><span data-play-logo-text>Wgraj logo</span></label>
+          </div>
+        </div>
       </div>
 
       <div class="play__stage reveal" data-play-stage>
-        <img class="play__poster" src="assets/img/gra-kadr.webp" alt="Wizualizacja: Twoja marka na ściance konferencji prasowej, na koszulce, na bandach stadionu i&nbsp;w&nbsp;transmisji" width="1600" height="853" loading="lazy" decoding="async">
+        <img class="play__poster" src="assets/img/gra-kadr.webp" alt="Wizualizacja: Twoja marka na telebimie nad lodowiskiem podczas meczu hokeja" width="1600" height="800" loading="lazy" decoding="async">
         <canvas class="play__canvas" data-play-canvas aria-hidden="true"></canvas>
-        <div class="play__copy" data-play-copy>
-          <div class="moment is-on"><h3><span data-play-label>Twoja marka</span> oficjalnie w&nbsp;grze</h3><p>Konferencja, komunikat, pierwsze pytania dziennikarzy. Przygotowujemy umowę, przekaz i&nbsp;oprawę tego dnia.</p></div>
-          <div class="moment"><h3><span data-play-label>Twoja marka</span> na piersi zespołu</h3><p>Najbliżej zawodnika i&nbsp;w&nbsp;każdym zdjęciu z&nbsp;meczu. Ustalamy miejsce, czas i&nbsp;wyłączność.</p></div>
-          <div class="moment"><h3><span data-play-label>Twoja marka</span> przy linii boiska</h3><p>Widzą Cię trybuny i&nbsp;kamery. Planujemy, kiedy, gdzie i&nbsp;z&nbsp;jakim przekazem pojawiasz się na bandach.</p></div>
-          <div class="moment"><h3><span data-play-label>Twoja marka</span> na antenie</h3><p>Ekspozycję da się policzyć. Po sezonie dostajesz raport, który możesz pokazać zarządowi.</p></div>
+        <button class="play__pause" type="button" data-play-pause aria-label="Zatrzymaj pokaz"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="pause" d="M6 4h3v12H6zM11 4h3v12h-3z"/><path class="go" d="M6 3.5v13l10-6.5z"/></svg></button>
+      </div>
+
+      <div class="play__under container">
+        <div class="play__tabs" role="group" aria-label="Dyscyplina">
+          <button class="view is-on" type="button" data-view="0" aria-pressed="true"><i></i>Hokej</button>
+          <button class="view" type="button" data-view="1" aria-pressed="false"><i></i>Piłka&nbsp;nożna</button>
+          <button class="view" type="button" data-view="2" aria-pressed="false"><i></i>Tenis</button>
+          <button class="view" type="button" data-view="3" aria-pressed="false"><i></i>Żeglarstwo</button>
+          <button class="view" type="button" data-view="4" aria-pressed="false"><i></i>Koszykówka</button>
+          <button class="view" type="button" data-view="5" aria-pressed="false"><i></i>Motorsport</button>
+          <button class="view" type="button" data-view="6" aria-pressed="false"><i></i>Kolarstwo</button>
         </div>
-        <div class="play__bar">
-          <div class="play__views">
-            <div class="play__tabs" role="group" aria-label="Moment sezonu">
-              <button class="view is-on" type="button" data-view="0" aria-pressed="true"><i></i>Ogłoszenie</button>
-              <button class="view" type="button" data-view="1" aria-pressed="false"><i></i>Koszulka</button>
-              <button class="view" type="button" data-view="2" aria-pressed="false"><i></i>Mecz</button>
-              <button class="view" type="button" data-view="3" aria-pressed="false"><i></i>Transmisja</button>
-            </div>
-            <button class="play__pause" type="button" data-play-pause aria-label="Zatrzymaj pokaz"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="pause" d="M6 4h3v12H6zM11 4h3v12h-3z"/><path class="go" d="M6 3.5v13l10-6.5z"/></svg></button>
-          </div>
-          <div class="play__form">
-            <label class="sr-only" for="play-name">Nazwa Twojej firmy</label>
-            <input class="play__input" id="play-name" type="text" maxlength="22" placeholder="Nazwa Twojej firmy" autocomplete="off" spellcheck="false" data-play-name>
-            <label class="play__logo"><input class="sr-only" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" data-play-logo><span data-play-logo-text>Wgraj logo</span></label>
-            <div class="play__colors" role="radiogroup" aria-label="Kolor marki">
-              <label style="--c:#1F5DFF"><input class="sr-only" type="radio" name="play-color" value="#1F5DFF" checked><span></span><b class="sr-only">Niebieski</b></label>
-              <label style="--c:#C8102E"><input class="sr-only" type="radio" name="play-color" value="#C8102E"><span></span><b class="sr-only">Czerwony</b></label>
-              <label style="--c:#00704A"><input class="sr-only" type="radio" name="play-color" value="#00704A"><span></span><b class="sr-only">Zielony</b></label>
-              <label class="play__own" title="Własny kolor"><input type="color" value="#F2A900" aria-label="Własny kolor marki" data-play-own><span></span></label>
-            </div>
-          </div>
+        <div class="play__copy">
+          <div class="moment is-on"><h3><span data-play-label>Twoja marka</span> nad&nbsp;lodowiskiem</h3><p>Na telebim i&nbsp;taflę patrzy cała hala. Wybieramy miejsca, które pracują na Twój cel, a&nbsp;nie tylko wiszą.</p></div>
+          <div class="moment"><h3><span data-play-label>Twoja marka</span> przy linii boiska</h3><p>Bandy, tablica zmian, dzień meczowy. Planujemy, kiedy, gdzie i&nbsp;z&nbsp;jakim przekazem się pojawiasz.</p></div>
+          <div class="moment"><h3><span data-play-label>Twoja marka</span> na&nbsp;korcie</h3><p>Turniej to czas i&nbsp;spokój na rozmowę. Dobre miejsce, żeby zaprosić klientów i&nbsp;budować relacje.</p></div>
+          <div class="moment"><h3><span data-play-label>Twoja marka</span> pod żaglami</h3><p>Żagiel i&nbsp;burta niosą markę przez cały sezon regat. Łączymy je z&nbsp;wydarzeniami i&nbsp;materiałami dla mediów.</p></div>
+          <div class="moment"><h3><span data-play-label>Twoja marka</span> przy parkiecie</h3><p>W&nbsp;hali kibic jest blisko gry. Łączymy ekspozycję z&nbsp;akcjami dla publiczności w&nbsp;przerwach meczu.</p></div>
+          <div class="moment"><h3><span data-play-label>Twoja marka</span> na&nbsp;pełnej prędkości</h3><p>Owiewka i&nbsp;barierki toru. Projektujemy oznakowanie tak, żeby dało się je odczytać w&nbsp;ułamku sekundy.</p></div>
+          <div class="moment"><h3><span data-play-label>Twoja marka</span> na&nbsp;trasie</h3><p>Wyścig jedzie przez miasta i&nbsp;zbiera ludzi przy drodze. Planujemy, gdzie marka spotyka kibiców.</p></div>
         </div>
       </div>
-      <p class="play__note container" data-play-note>To wizualizacja. Logo zostaje w&nbsp;Twojej przeglądarce, niczego nie wysyłamy.</p>
 
       <div class="play__foot container">
-        <p class="play__text reveal">Strategia to początek. Projektujemy też to, co widzi kibic: identyfikację, stronę internetową, kampanię, media społecznościowe i&nbsp;oprawę na obiekcie.</p>
+        <p class="play__text reveal">Dyscyplinę dobieramy do celu, a&nbsp;nie odwrotnie. Projektujemy też wszystko, co widzi kibic: identyfikację, kampanię, media społecznościowe i&nbsp;oprawę na obiekcie.<small>To wizualizacja. Logo zostaje w&nbsp;Twojej przeglądarce, niczego nie wysyłamy.</small></p>
         <a class="btn btn--ink play__cta reveal" href="#kontakt" data-play-cta>Porozmawiajmy o&nbsp;Twojej marce</a>
       </div>
     </div>

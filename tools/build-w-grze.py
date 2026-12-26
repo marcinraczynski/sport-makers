@@ -1,112 +1,115 @@
 """Buduje zdjęcia i mapy sekcji „Zobacz swoją markę w grze” (gra-*.webp, gra-*-mapa.webp).
-Uruchom w pustym katalogu roboczym: python3 build-w-grze.py ŹRÓDŁA MODEL_ISNET.onnx KATALOG_IMG
+Uruchom w pustym katalogu roboczym: python3 build-w-grze.py ŹRÓDŁA MODEL_ISNET.onnx KATALOG_IMG [scena …]
 Źródła: darmowe zdjęcia Adobe Stock, sportmakers/strona-podglad-2/zdjecia-stock/ w plikach projektu.
-Mapa: R = miejsce nadruku (koszulka: ugięcie na fałdach), G = co przyjmuje kolor marki, B = światło (0.5 = bez zmian).
+Mapa: R = gdzie wchodzi nadruk (bez ludzi i sprzętu), G = głębia (pierwszy plan jasny), B = światło na nadruku (0.5 = bez zmian).
 """
-import os,sys
-SRC,MODEL,OUT=[os.path.join(os.path.abspath(a),'') if i!=1 else os.path.abspath(a) for i,a in enumerate(sys.argv[1:4])]
-os.makedirs('sc',exist_ok=True)
-# kadry robocze (jednostki: 1500 px szerokości) -> 2600 px
-import cv2,numpy as np,onnxruntime as ort
-Z=SRC
-C={'konferencja':('198846683-konferencja',150,0,1500,720),'koszulka':('279219104-koszulka-przod',100,0,1500,745),'mecz':('669680419-mecz',120,250,1470,968),'transmisja':('216618680-kamera',250,95,1350,680),'antena':('253874554-trybuna',0,120,1100,740)}
-sess=ort.InferenceSession(MODEL)
-def net(c):
-    x=cv2.resize(c,(1024,1024),interpolation=cv2.INTER_AREA)[:,:,::-1].astype('float32')/255-.5
-    o=sess.run(None,{sess.get_inputs()[0].name:x.transpose(2,0,1)[None]})[0][0,0]
-    o=(o-o.min())/(o.max()-o.min()); return cv2.resize(o,(c.shape[1],c.shape[0]),interpolation=cv2.INTER_CUBIC).clip(0,1)
-P=[]
-for n,(f,x0,y0,x1,y1) in C.items():
-    im=cv2.imread(Z+f+'.jpg');k=im.shape[1]/1500
-    c=im[int(y0*k):int(y1*k),int(x0*k):int(x1*k)];W=2400;c=cv2.resize(c,(W,round(c.shape[0]*W/c.shape[1])),interpolation=cv2.INTER_AREA);cv2.imwrite(f'sc/{n}.png',c);print(n,c.shape)
-    if n in('konferencja','mecz'):
-        r={'konferencja':(1250,0,2200,1000),'mecz':(800,0,2400,1276)}[n]
-        a=np.zeros(c.shape[:2],'float32');a[r[1]:r[3],r[0]:r[2]]=net(c[r[1]:r[3],r[0]:r[2]]);np.save(f'sc/{n}-a.npy',a)
-        g=(c*a[...,None]+np.array([255,0,255])*(1-a[...,None])).astype('uint8');cv2.imwrite(f'sc/{n}-cut.png',cv2.resize(g,None,fx=.5,fy=.5))
-import cv2,numpy as np,onnxruntime as ort
-G=lambda a,s:cv2.GaussianBlur(a.astype('float32'),(0,0),s)
-rd=lambda n:cv2.imread(f'sc/{n}.png').astype('float32')/255
-def poly(shape,pts,k=1.2,s=1):
-    m=np.zeros(shape[:2],'uint8');cv2.fillPoly(m,[np.int32(np.array(pts)*k*8)],255,cv2.LINE_AA,3);return G(m/255.,s)
-def hsv(c): h=cv2.cvtColor(c,cv2.COLOR_BGR2HSV);return h[...,0],h[...,1],h[...,2]
-sm=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
-def out(n,plate,R,Gm,B):
-    cv2.imwrite(f'sc/{n}-plate.png',(np.clip(plate,0,1)*255).astype('uint8'))
-    m=np.dstack([B,Gm,R]);cv2.imwrite(f'sc/{n}-map.png',(np.clip(m,0,1)*255).astype('uint8'))
-def desat(c,a): g=c@np.array([.114,.587,.299],'float32');return g[...,None]+(c-g[...,None])*a
-yy,xx=np.mgrid[0:1290,0:2400].astype('float32')
-def vig(c,lo=.55,cx=.6,cy=.42):
-    h,w=c.shape[:2];d=np.hypot((xx[:h]/w-cx)*1.15,(yy[:h]/h-cy)*.95);return c*(1-(1-lo)*sm(d,.25,.85))[...,None]
-def tint(c,k=.12,b=(1.06,.98,.93)): return c*(1-k)+c*np.array(b,'float32')*k
-
-# 1 konferencja
-c=rd('konferencja');a=np.load('sc/konferencja-a.npy');a=np.clip((a-.08)/.84,0,1)
-h,s,v=hsv(c)
-wall=poly(c.shape,[(726,-5),(2000,-5),(2000,664),(1700,646),(815,597),(731,593)],s=1.5)
-chair=poly(c.shape,[(655,516),(690,507),(800,508),(819,520),(803,690),(655,690)],s=1.5)
-R=wall*(1-chair)*(1-a)*(1-sm(xx[:c.shape[0]]/1.2,1865,1935))
-jac=sm(h,42,52)*(1-sm(h,165,180))*sm(s,.03,.09)*sm(yy[:c.shape[0]]/1.2,295,330)*np.clip(a*1.4,0,1);jac=G(jac,1.2)
-L=c.max(2);light=.52+.12*(1-sm(xx[:c.shape[0]]/1.2,724,1100))
-sh=np.where(jac>.02,np.clip(L/.62,0,2)*.5,light);sh=sh*(R<.5)+light*(R>=.5)
-p=c**1.28;p=desat(p,.86)*np.array([1.03,.96,.93],'float32')*.9
-p=p*(1-R[...,None])+np.array([.06,.05,.045],'float32')*R[...,None]
-out('konferencja',vig(p,.42,.6,.36),R,jac,sh)
-
-# 2 koszulka
-def fold(sh):
-    g=G(np.gradient(G(sh,12))[0],7);m=np.abs(g[240:500,930:1660]).max();return np.clip(.5+.5*g/m,0,1)
-c=rd('koszulka');h,s,v=hsv(c)
-EDGE=[(957,42),(940,85),(905,190),(860,235),(780,280),(722,325),(715,370),(732,480)]
-main=poly(c.shape,[(1015,-5),(1535,-5),(1602,55),(1652,130),(1722,240),(1744,295),(1766,350),(1520,464),(1505,412),(1492,400),(1480,450),(1450,560),(1450,700),(1440,1070),(755,1070),(763,800),(751,620)]+EDGE[::-1],s=1.1)
-redp=poly(c.shape,[(895,-5),(937,-5)]+EDGE+[(690,462),(692,380),(698,200),(722,130),(745,95),(790,62),(870,22)],s=1.1)
-ball=np.zeros(c.shape[:2],'uint8');cv2.ellipse(ball,(int(1502*1.2),int(805*1.2)),(int(232*1.2),int(251*1.2)),0,0,360,255,-1);ball=G(ball/255.,1.2)
-jer=main*(1-ball);red=redp
-V=c@np.array([.45,.35,.2],'float32')
-shade=np.clip(V/.34,0,2)**.92*.5
-p=c.copy();rl=c@np.array([.2,.3,.5],'float32')
-p=p*(1-red[...,None])+(np.array([.17,.12,.1],'float32')*(rl/.45)[...,None]**1.2)*red[...,None]
-p=desat(p,.8)
-out('koszulka',vig(p,.5,.58,.35),fold(shade),jer,shade)  # R = pionowe ugięcie nadruku na fałdach (0.5 = bez zmian)
-
-# 3 mecz
-c=rd('mecz');a=np.clip((np.load('sc/mecz-a.npy')-.08)/.84,0,1);a[:, :800]=0
-h,s,v=hsv(c)
-band=poly(c.shape,[(-5,530),(2005,484),(2005,588),(-5,656)],s=2.2)*(1-a)
-pan=poly(c.shape,[(800,186),(1066,182),(1068,262),(797,267)],s=1.2)*(1-sm(G(v,1),.26,.36))
-R=np.maximum(band,pan)
-pl=poly(c.shape,[(1540,555),(1930,555),(1930,1070),(1540,1070)],s=2)
-orange=(1-sm(h,22,30))*sm(s,.45,.62)*sm(v,.28,.46)
-hr=sm(h,346,352)*sm(s,.45,.62)*sm(v,.28,.46)
-orange=np.maximum(orange,hr)
-board=poly(c.shape,[(740,10),(1110,10),(1110,300),(740,300)],s=2)
-arms=np.clip(a*1.2,0,1)*(1-pl)
-Gm=orange*(1-board)*(1-arms)*(1-pl)*(1-band);hat=np.clip(G(Gm,2.4)*1.5,0,1);Gm=np.minimum(G(Gm,2.2)*.75,.6)
-shirt=poly(c.shape,[(1700,561),(1629,603),(1601,636),(1593,701),(1580,757),(1642,770),(1638,948),(1627,1070),(1852,1070),(1850,982),(1838,888),(1837,800),(1851,747),(1907,732),(1892,675),(1877,633),(1851,600),(1788,560),(1740,569)],s=1)
-# koszulka zawodnika bez skory
-skp=pl*a*(1-sm(s,.74,.84));Gm=np.maximum(Gm,shirt*sm(v,.25,.42))
-seats=(1-sm(h,30,38))*sm(s,.2,.34)*(1-a)*(1-sm(yy[:c.shape[0]]/1.2,500,520))*(1-board)
-L=c.max(2)*.6+c.mean(2)*.4
-shd=np.clip(L/.8,0,2)*.5;low=G(L,9);shd=np.where(shirt>.02,shd,np.clip(.5+(L-low)*1.6,.1,1)*np.clip(low/.62,.4,1));shd=shd*(1-R)+.5*R
-p=c*(1-(.75*seats*(1-Gm))[...,None])+desat(c,.15)*(.75*seats*(1-Gm))[...,None]
-p=p*(1-hat[...,None])+desat(p,.12)*hat[...,None];p=p**1.22;gr=sm(h,70,85)*(1-sm(h,140,150))*(1-a);p=p*(1-gr[...,None])+desat(p,.72)*np.array([1.05,.88,.9],'float32')*gr[...,None]
-p=p*(1-band[...,None])+np.array([.1,.06,.05],'float32')*band[...,None]
-out('mecz',vig(p*.94,.5,.5,.45),R,Gm,shd)
-
-# 4 transmisja
-c=rd('transmisja');h,s,v=hsv(c)
-R=poly(c.shape,[(1238,149),(1596,152),(1608,382),(1250,371)],s=1)
-pur=np.clip((np.minimum(c[...,0],c[...,2])-c[...,1]+.005)/.035,0,1)*(1-sm(c.mean(2),.76,.86))
-y=yy[:c.shape[0]]/1.2;bnd=sm(y,640,690)*(1-sm(y,775,800))
-cam=poly(c.shape,[(835,595),(1110,560),(1110,500),(1540,500),(1540,1070),(1000,1070),(1000,900),(850,880)],s=2)
-Gm=G(pur*bnd*(1-cam),9)
-L=c.mean(2);shd=np.clip(G(L,3)/.62,0,2)*.5;shd=shd*(1-R)+.5*R
-p=desat(c**1.45,.85)*np.array([1.05,.97,.92],'float32')*.92
-out('transmisja',vig(p,.45,.62,.4),R,Gm,shd)
-a=rd('antena');cv2.imwrite('sc/antena-plate.png',(a*255).astype('uint8'))
-
+import os,sys,cv2,numpy as np,onnxruntime as ort
 from PIL import Image
-D=OUT
-for n in('konferencja','koszulka','mecz','transmisja'):
-    Image.open(f'sc/{n}-plate.png').convert('RGB').save(D+f'gra-{n}.webp',quality=80,method=6)
-    im=Image.open(f'sc/{n}-map.png');im.resize((1200,round(im.height/2)),Image.LANCZOS).convert('RGB').save(D+f'gra-{n}-mapa.webp',quality=95,method=6,use_sharp_yuv=True)
-im=Image.open('sc/antena-plate.png').crop((0,0,2160,1353)).resize((960,600),Image.LANCZOS);im.save(D+'gra-antena.webp',quality=80,method=6)
+SRC,MODEL,OUT=os.path.abspath(sys.argv[1]),os.path.abspath(sys.argv[2]),os.path.abspath(sys.argv[3])
+PLIK={'hokej':'305222295-hokej','mecz':'669680419-mecz','tenis':'605092998-tenis','zagle':'287718490-zagle','kosz':'296531608-kosz','motor':'181639981-motor','kolarz':'416790130-kolarz'}
+ONLY=sys.argv[4:] or list(PLIK)
+W=2400
+G=lambda a,s:cv2.GaussianBlur(a.astype('float32'),(0,0),s)
+sm=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+_s=None
+def net(c):
+    global _s
+    if _s is None: _s=ort.InferenceSession(MODEL)
+    x=cv2.resize((c*255).astype('uint8'),(1024,1024),interpolation=cv2.INTER_AREA)[:,:,::-1].astype('float32')/255-.5
+    o=_s.run(None,{_s.get_inputs()[0].name:x.transpose(2,0,1)[None]})[0][0,0]
+    a=cv2.resize((o-o.min())/(o.max()-o.min()),(c.shape[1],c.shape[0]),interpolation=cv2.INTER_CUBIC).clip(0,1)
+    return np.clip((a-.08)/.84,0,1)
+def load(n):
+    im=cv2.imread(f'{SRC}/{PLIK[n]}.jpg')
+    if n=='mecz': k=im.shape[1]/1500;im=im[int(250*k):int(968*k),int(120*k):int(1470*k)]
+    return cv2.resize(im,(W,round(im.shape[0]*W/im.shape[1])),interpolation=cv2.INTER_AREA).astype('float32')/255
+def poly(c,pts,s=1,k=1):
+    m=np.zeros(c.shape[:2],'uint8');cv2.fillPoly(m,[np.int32(np.array(pts)*k*8)],255,cv2.LINE_AA,3);return G(m/255.,s)
+def hsv(c): h=cv2.cvtColor(c,cv2.COLOR_BGR2HSV);return h[...,0],h[...,1],h[...,2]
+lum=lambda c:c@np.array([.114,.587,.299],'float32')
+def desat(c,a): g=lum(c);return g[...,None]+(c-g[...,None])*a
+def mix(a,b,m): return a*(1-m[...,None])+b*m[...,None]
+def grid(c): return np.mgrid[0:c.shape[0],0:c.shape[1]].astype('float32')
+def vig(c,cx=.5,cy=.5,lo=.5,r0=.35,r1=.95):
+    y,x=grid(c);h,w=c.shape[:2];return c*(1-(1-lo)*sm(np.hypot((x/w-cx)*1.15,(y/h-cy)*.95),r0,r1))[...,None]
+def grade(c,gam=1.15,con=.18,sat=.92,sh=(1.06,1,.95)):   # wspólny charakter: głębsze cienie, chłodne cienie, ciepłe światła
+    c=np.clip(c,0,1)**gam;c=c*(1-con)+con*(c*c*(3-2*c));l=lum(c)[...,None]
+    c=desat(c,sat);return c*np.array(sh,'float32')*(1-l)+c*l
+def depth(a,y0=None,c=None):
+    d=G(cv2.dilate(a.astype('float32'),np.ones((9,9))),14)
+    if y0 is not None: y,_=grid(c);d=np.maximum(d,.75*sm(y,y0,c.shape[0]))
+    return d
+def out(n,p,R,D,B):
+    os.makedirs(OUT,exist_ok=True)
+    Image.fromarray((np.clip(p,0,1)*255).astype('uint8')[...,::-1]).save(f'{OUT}/gra-{n}.webp',quality=(60 if n=='tenis' else 76),method=6)
+    m=(np.clip(np.dstack([R,D,B]),0,1)*255).astype('uint8');h=p.shape[0]
+    Image.fromarray(m).resize((1200,h//2),Image.LANCZOS).save(f'{OUT}/gra-{n}-mapa.webp',quality=(74 if n=='tenis' else 92),method=6,use_sharp_yuv=True)
+    print(n,p.shape[:2])
+
+def hokej():
+    c=load('hokej');a=net(c);y,x=grid(c)
+    st=poly(c,[(1640,1130),(1700,1060),(1830,1075),(1830,1130),(1660,1165)],2);a2=np.maximum(a,st*sm(np.abs(lum(c)-G(lum(c),30)),.02,.07))
+    a2=np.maximum(a2,poly(c,[(1500,1172),(1572,1172),(1575,1200),(1498,1200)],2))
+    main=poly(c,[(1198,206),(1522,86),(1522,237),(1198,338)],1.2);side=poly(c,[(1540,92),(1650,264),(1650,381),(1540,237)],1.2)
+    scr=np.maximum(main,side);h,s,v=hsv(c)
+    p=c.copy();vio=sm(h,205,225)*(1-sm(h,280,300));p=mix(p,np.dstack([p[...,0],p[...,1]*1.12,p[...,2]*.72]),vio*.8)   # bez fioletu
+    ice=sm(y,1025,1050);R=np.maximum(scr,ice*(1-a2))
+    p=mix(p,p*0+np.array([.10,.05,.03],'float32'),scr)
+    B=np.full(a.shape,.5,'float32')
+    out('hokej',vig(grade(p,1.04,.15,.95,(1,1,1)),.55,.45,.6),R,depth(a),B)
+
+def mecz():
+    c=load('mecz');a=np.zeros(c.shape[:2],'float32');a[:,800:]=net(c[:,800:]);h,s,v=hsv(c)
+    band=poly(c,[(-5,530),(2005,484),(2005,588),(-5,656)],2.2,1.2)*(1-a)
+    pan=poly(c,[(800,186),(1066,182),(1068,262),(797,267)],1.2,1.2)*(1-sm(G(v,1),.26,.36))
+    y,_=grid(c);board=poly(c,[(740,10),(1110,10),(1110,300),(740,300)],2,1.2)
+    seats=(1-sm(h,30,38))*sm(s,.2,.34)*(1-sm(s,.42,.55))*(1-a)*(1-sm(y/1.2,500,520))*(1-board)*.75
+    p=mix(c,desat(c,.15),seats)**1.22;gr=sm(h,70,85)*(1-sm(h,140,150))*(1-a);p=mix(p,desat(p,.72)*np.array([1.05,.88,.9],'float32'),gr)
+    p=mix(p,p*0+np.array([.1,.06,.05],'float32'),band)
+    p=desat(p,.84);out('mecz',vig(p*.94,.5,.45,.6),np.maximum(band,pan),depth(np.maximum(a,board)),np.full(a.shape,.5,'float32'))
+
+def tenis():
+    c=load('tenis');a=net(c);y,x=grid(c)
+    m=((x>1268)&(x<1332)&(y<715)&(a*0+1>0)).astype('float32')   # biała linia nad zawodnikiem ustępuje miejsca nadrukowi
+    src=np.roll(c,-90,1);wm=G(m,3);p0=mix(c,src+(G(c,60)-G(src,60))*.6,wm)
+    p0=mix(p0,c,sm(y,690,712)*wm)
+    dark=(1-sm(lum(c),.16,.27));h,s,v=hsv(c);sh=dark*sm(s,.45,.65)*(1-sm(h,22,28));ob=a*(1-np.clip(sh*1.3,0,1)*(y>1040))
+    ob[y<715]*=np.where(m[y<715]>0,0,1);ob=np.where((x<1110)&(y>1190),0,ob)
+    L=lum(p0);B=np.clip(L/np.median(L[200:600,300:1200])*.5,0,1);hp=L-G(L,7)
+    wear=1-np.clip(sm(-hp,.012,.06)*.55,0,.6)
+    out('tenis',vig(grade(p0,1.2,.2,.9),.5,.4,.62),np.clip((1-ob)*wear*.95,0,1),depth(ob),np.clip(.5+(B-.5)*.85,0,1))
+
+def zagle():
+    c=load('zagle');a=net(c);y,x=grid(c)
+    w=poly(c,[(672,668),(745,636),(885,828),(858,846),(700,745)],5);ref=G(c,2);fill=np.roll(ref,150,1);p=mix(c,fill*.35+.65*np.array([.80,.825,.83],'float32')*(.97+.0*x[...,None]),np.clip(w*1.25,0,1))
+    jib=poly(c,[(1190,120),(1065,640),(1052,960),(560,930),(500,890)],2);hull=poly(c,[(392,945),(1400,1095),(1400,1180),(1180,1190),(480,1205),(420,1150)],3)
+    flag=poly(c,[(1350,672),(1452,670),(1456,752),(1356,742)],3)
+    L=lum(p);d=G(a,2)
+    p=grade(p,1.16,.22,.85);p=mix(p,p*np.array([1.0,1,1],'float32')*1.06,jib)
+    out('zagle',vig(p,.45,.5,.6),np.clip(jib+hull,0,1),depth(a),np.full(a.shape,.5,'float32'))
+
+def kosz():
+    c=load('kosz');a=net(c);y,x=grid(c);h,s,v=hsv(c)
+    bd=sm(y,650,672)*(1-sm(y,1010,1040))*sm(x,320,350)
+    red=G(np.maximum(sm(h,325,335),1-sm(h,8,14))*sm(s,.12,.3)*sm(v,.8,.9)*(((np.abs(x-895)<90)|(np.abs(x-1275)<80)|(np.abs(x-1830)<90)|(np.abs(x-590)<90))&(y>690)&(y<850)),14)
+    p=mix(c,np.dstack([v*0+1,v*0+.965,v*0+.955]).astype('float32'),np.clip(red*2.2,0,1))
+    ppl=(1-sm(lum(p),.45,.72));R=bd*(1-a)*(1-ppl*.8)
+    out('kosz',vig(grade(p,1.3,.2,.86),.5,.55,.55),R,depth(a),np.full(a.shape,.5,'float32'))
+
+def motor():
+    c=load('motor');a=net(c);y,x=grid(c);h,s,v=hsv(c)
+    nose=poly(c,[(850,845),(1200,842),(1330,790),(1420,700),(1490,720),(1545,850),(1555,935),(1500,950),(1200,945),(845,932)],2)
+    bel=poly(c,[(880,1165),(1290,1148),(1210,1292),(690,1306),(690,1270)],2)
+    rail=sm(y,652,662)*(1-sm(y,742,752))*(1-a)
+    p=grade(c,1.42,.25,.72);p=mix(p,p*np.array([1.05,.96,.9],'float32')*.86,1-G(a,3))
+    out('motor',vig(p,.5,.55,.5),np.clip((nose+bel)*a+rail,0,1),depth(a),np.full(a.shape,.5,'float32'))
+
+def kolarz():
+    c=load('kolarz');a=net(c);y,x=grid(c);L=lum(c)
+    B=np.clip(L/np.maximum(G(L,45),.05)*.5,0,1);hp=L-G(L,5)
+    road=sm(y,650,690)*(1-a);wear=1-np.clip(sm(-hp,.01,.055)*.7,0,.7)
+    jer=poly(c,[(745,400),(960,400),(1000,470),(970,560),(735,555),(715,450)],3)*a
+    B=np.where(y>640,np.clip(.5+(B-.5)*1.2,0,1),.5)*np.where(y>640,.93,1)
+    out('kolarz',vig(grade(c,1.22,.2,.88),.5,.5,.58),np.clip(road*wear+jer,0,1),depth(a),B)
+
+for n in ONLY: globals()[n]()
