@@ -6,7 +6,7 @@ Mapa: R = gdzie wchodzi nadruk (bez ludzi i sprzętu), G = głębia (pierwszy pl
 import os,sys,cv2,numpy as np,onnxruntime as ort
 from PIL import Image
 SRC,MODEL,OUT=os.path.abspath(sys.argv[1]),os.path.abspath(sys.argv[2]),os.path.abspath(sys.argv[3])
-PLIK={'hokej':'305222295-hokej','mecz':'669680419-mecz','tenis':'605092998-tenis','zagle':'287718490-zagle','kosz':'296531608-kosz','motor':'181639981-motor','kolarz':'416790130-kolarz'}
+PLIK={'hokej':'305222295-hokej','mecz':'669680419-mecz','tenis':'605092998-tenis','zagle':'287718490-zagle','kosz':'296531608-kosz','motor':'181639981-motor','kolarz':'416790130-kolarz','sala':'129872584-sala','taras':'443892059-taras','gala':'274754553-gala'}
 ONLY=sys.argv[4:] or list(PLIK)
 W=2400
 G=lambda a,s:cv2.GaussianBlur(a.astype('float32'),(0,0),s)
@@ -111,5 +111,39 @@ def kolarz():
     jer=poly(c,[(745,400),(960,400),(1000,470),(970,560),(735,555),(715,450)],3)*a
     B=np.where(y>640,np.clip(.5+(B-.5)*1.2,0,1),.5)*np.where(y>640,.93,1)
     out('kolarz',vig(grade(c,1.22,.2,.88),.5,.5,.58),np.clip(road*wear+jer,0,1),depth(a),B)
+
+def sala():
+    c=load('sala');a=net(c);y,x=grid(c)
+    lap=poly(c,[(812,752),(854,634),(912,640),(872,762)],1.5);pen=poly(c,[(925,556),(990,556),(990,566),(925,570)],1.5)
+    a=np.maximum(np.maximum(a,lap),pen*(1-sm(lum(c),.45,.62)))
+    led=poly(c,[(742,352),(1640,352),(1640,694),(742,694)],1.2);bez=poly(c,[(732,342),(1650,342),(1650,704),(732,704)],1.2)
+    h,s,v=hsv(c);beam=poly(c,[(890,340),(1445,340),(1445,770),(890,770)],9)*(1-a)
+    p=mix(c,desat(c,.1)*np.array([.60,.58,.57],'float32'),beam)          # stary rzutnik gaśnie
+    tab=sm(y,752,770)*(1-a);p=mix(p,desat(p,.25),tab);h2=sm(h,225,240)*(1-sm(h,290,310))*tab;p=mix(p,desat(p,.1),h2)
+    p=grade(p,1.35,.25,.8,(1.1,1,.92));p=mix(p,p*0+.022,bez*(1-a));p=mix(p,p*0+np.array([.10,.05,.03],'float32'),led*(1-a))
+    glow=G(led,90)*(1-led)*.22;p=p+glow[...,None]*np.array([1,.55,.25],'float32')*(1-a[...,None]*.5)
+    fade=(1-sm(y,800,1150))*sm(y,756,775)*sm(x,740,900)*(1-sm(x,1480,1640))
+    out('sala',vig(p,.5,.4,.55),np.clip(led*(1-a)+fade*(1-a)*(1-sm(np.abs(lum(c)-G(lum(c),25)),.05,.14)),0,1),depth(a),np.full(a.shape,.5,'float32'))
+
+def taras():
+    c=load('taras');y,x=grid(c);h,s,v=hsv(c)
+    vio=sm(h,215,235)*(1-sm(h,335,350))*sm(s,.05,.14);p=mix(c,np.dstack([c[...,0]*1.04,c[...,1]*1.08,c[...,2]*.80]),G(vio,3))
+    wall=poly(c,[(640,664),(850,664),(1372,696),(1372,1200),(640,1240)],2)
+    shade=sm(lum(c)/np.maximum(G(lum(c),4),.01),.6,.8)
+    L=lum(c);people=1-sm(L,.10,.17)
+    p=grade(p,1.12,.18,.95)
+    out('taras',vig(p,.45,.5,.6),wall*(1-people*.9)*shade,depth(1-sm(y,1130,1180)*0-1+sm(y,1180,1300)),np.full(L.shape,.5,'float32'))
+
+def gala():
+    c=load('gala');y,x=grid(c);L=lum(c);m=(L>.93).astype('uint8');n,lab,st,_=cv2.connectedComponentsWithStats(m)
+    scr=np.zeros(L.shape,'float32')
+    for i in sorted(range(1,n),key=lambda i:-st[i][4])[:4]: scr[lab==i]=1;print('ekran',st[i][:4])
+    hull=G(cv2.morphologyEx(scr,cv2.MORPH_CLOSE,np.ones((15,15))),1.2);big=cv2.dilate(hull,np.ones((7,7)))
+    g=desat(c,.18);p=g*np.array([1.5,1.02,.72],'float32')                 # noc w granacie zamiast różu
+    p=mix(p**.92,p*0+np.array([.10,.05,.03],'float32'),big)
+    glow=(G(big,70)*.10+G(big,220)*.32)*(1-big);low=sm(y,1340,1420)
+    p=p+glow[...,None]*np.array([.62,.32,.12],'float32')*(.35+low[...,None]*lum(c)[...,None]*14*.35)
+    cr=sm(y,1385,1440)*(1-big);d=G(lum(c),1);p=p+(np.clip(d*1.9,0,.5)*(1-sm(y,1500,1800)*.45)*cr)[...,None]*np.array([.95,.62,.42],'float32')
+    out('gala',vig(p,.5,.5,.6),big,np.maximum(sm(y,1400,1560),0),np.full(L.shape,.5,'float32'))
 
 for n in ONLY: globals()[n]()

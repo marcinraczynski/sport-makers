@@ -1075,7 +1075,7 @@ h1, h2, h3 { margin: 0; }
 
 
 /* =========================================================
-   W GRZE – marka gościa w siedmiu dyscyplinach
+   W GRZE – marka gościa w siedmiu scenach współpracy
    Scena ma stały układ współrzędnych zdjęcia, JS tylko ją skaluje (--k) i kadruje.
    ========================================================= */
 #w-grze { margin-bottom: var(--edge); }
@@ -1114,13 +1114,16 @@ h1, h2, h3 { margin: 0; }
 .play__copy { display: grid; margin-top: 26px; }
 .moment { grid-area: 1 / 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px 48px; opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
 .moment.is-on { opacity: 1; visibility: visible; transition: opacity .5s .2s, visibility 0s .2s; }
-.moment h3 { flex: 1 1 0; min-width: 0; font: italic 800 clamp(30px, 3vw, 42px)/1.04 var(--font-head); text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
+.moment__head { flex: 1 1 0; min-width: 0; }
+.moment__k { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: #1F4DFF; }
+.moment h3 { font: italic 800 clamp(30px, 3vw, 42px)/1.04 var(--font-head); text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
 .moment p { flex: 0 0 min(460px, 42%); font-size: 16px; line-height: 1.5; color: var(--text-2); }
 .play__foot small { display: block; margin-top: 10px; font-size: 14px; color: var(--muted); }
 
 .play__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; margin-top: 36px; padding-top: 32px; }
 .play__foot::before { content: ""; flex: 0 0 100%; height: 1px; background: #D5DAE8; }
-.play__foot .play__text { flex: 1 1 420px; max-width: 640px; }
+.play__more { flex: 1 1 420px; max-width: 640px; }
+.play__more h3 { margin-bottom: 12px; font: italic 800 clamp(26px, 2.2vw, 32px)/1.06 var(--font-head); text-transform: uppercase; text-wrap: balance; }
 .play__cta { min-height: 54px; padding: 0 28px; }
 @media (prefers-reduced-motion: reduce) { .moment, .moment.is-on, .play__canvas { transition: none; } }
 
@@ -1148,6 +1151,6 @@ h1, h2, h3 { margin: 0; }
   .play__logo { padding: 0 16px; }
   .play__stage { height: min(112vw, 520px); }
   .moment { flex-direction: column; justify-content: flex-start; }
-  .moment h3, .moment p { flex: none; width: 100%; }
+  .moment__head, .moment p { flex: none; width: 100%; }
   .play__cta { width: 100%; }
 }

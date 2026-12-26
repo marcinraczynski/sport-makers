@@ -1,6 +1,6 @@
 /* =========================================================
    Sport Makers – w-grze.js
-   „Zobacz swoją markę w grze”: nazwa lub logo gościa wtopione w prawdziwe zdjęcia siedmiu dyscyplin.
+   „Zobacz swoją markę w grze”: nazwa lub logo gościa wtopione w siedem scen jednej współpracy: biznes, sport i event.
    Każda scena to zdjęcie (gra-*.webp) i mapa (gra-*-mapa.webp):
      R – gdzie wchodzi nadruk (bez ludzi i sprzętu), G – głębia (pierwszy plan jasny), B – światło na nadruku.
    Pliki buduje tools/build-w-grze.py. Bez WebGL2 zostaje zwykłe zdjęcie.
@@ -15,7 +15,7 @@
   var input = $('[data-play-name]'), file = $('[data-play-logo]');
   var tabs = all('[data-view]'), moments = all('.moment');
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var DUR = 6.5;                     // sekundy na jedną dyscyplinę
+  var DUR = 6.5;                     // sekundy na jedną scenę
   var INK = '#0B1026', logo = null;  // logo: {full, mono}
   var cur = 0, prev = -1, mixT = 1, t = 0, clock = 0, flash = 0, paused = calm.matches, dirty = true;
   var ptr = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -26,10 +26,9 @@
      lod – nieostrość, gain – jasność, run – ile razy powtórzyć w ruchu, v – prędkość, a – krycie, blur – rozmycie ruchu, grow – nadruk pojawia się od lewej */
   var ATLAS = 2048;
   var scenes = [
-    { src: 'hokej', h: 1200, fx: .5, fy: .52, mx: .54, my: .5, zoom: .985, flash: 1, quads: [
-      { q: [1198, 206, 1522, 86, 1522, 237, 1198, 338], r: [0, 0, 1024, 440], m: 2, gain: 1.12 },
-      { q: [1540, 92, 1650, 264, 1650, 381, 1540, 237], r: [0, 0, 1024, 440], m: 2, gain: .86 },
-      { q: [640, 1034, 2150, 1034, 2400, 1140, 330, 1140], mq: [0, 2000, 10, 2000, 10, 2010, 0, 2010], r: [0, 512, 2048, 300], m: 1, a: .85, lod: .4, grow: 1 }] },
+    { src: 'sala', h: 1600, par: .22, fx: .5, fy: .37, mx: .5, my: .37, zoom: 1.1, mz: 1.35, quads: [
+      { q: [742, 352, 1640, 352, 1640, 694, 742, 694], r: [0, 0, 2048, 780], m: 2, gain: 1.08 },
+      { q: [742, 1130, 1640, 1130, 1640, 770, 742, 770], r: [0, 0, 2048, 780], m: 0, a: .42, lod: 5, gain: .9 }] },
     { src: 'mecz', h: 1276, fx: .5, fy: .3, mx: .5, my: .4, flash: 1, pan: [.46, .81], quads: [
       { q: [0, 635, 2400, 580, 2400, 650, 0, 719], r: [0, 0, 2048, 150], m: 0, lod: .6, gain: 1, run: 2.2, v: .035 },
       { q: [0, 721, 2400, 653, 2400, 706, 0, 787], r: [0, 200, 2048, 130], m: 0, lod: .6, gain: .86, run: 2.6, v: -.012 },
@@ -39,16 +38,17 @@
     { src: 'zagle', h: 1500, fx: .44, fy: .56, mx: .41, my: .5, sway: 1, quads: [
       { q: [655, 700, 1040, 672, 1034, 800, 640, 822], r: [0, 0, 1024, 330], m: 1, a: .9, cloth: 1 },
       { q: [470, 1003, 1290, 1096, 1290, 1172, 484, 1148], r: [0, 400, 2048, 330], m: 1, a: .92, grow: 1 }] },
-    { src: 'kosz', h: 1600, fx: .5, fy: .55, mx: .48, my: .56, flash: 1, quads: [
-      { q: [340, 674, 2440, 674, 2440, 836, 340, 836], mq: [627, 674, 2727, 674, 2727, 836, 627, 836], r: [0, 0, 2048, 158], m: 1, a: .96, lod: 2.4, run: 1, v: .012 },
-      { q: [340, 1000, 2440, 1000, 2440, 838, 340, 838], mq: [627, 1000, 2727, 1000, 2727, 838, 627, 838], r: [0, 0, 2048, 158], m: 1, a: .26, lod: 4, run: 1, v: .012 }] },
+    { src: 'taras', h: 1601, fx: .46, fy: .62, mx: .43, my: .64, zoom: 1.1, mz: 1.3, quads: [
+      { q: [672, 735, 1366, 758, 1366, 960, 672, 965], r: [0, 0, 2048, 600], m: 1, a: .9, lod: .3, grow: 1 }] },
     { src: 'motor', h: 1600, fx: .5, fy: .55, mx: .47, my: .56, shake: 1, quads: [
       { q: [930, 852, 1500, 822, 1512, 926, 926, 926], r: [0, 0, 1536, 270], m: 1, a: .93, grow: 1 },
       { q: [850, 1186, 1235, 1168, 1182, 1278, 800, 1290], r: [0, 0, 1536, 270], m: 1, a: .9 },
       { q: [0, 656, 2400, 656, 2400, 748, 0, 748], r: [0, 400, 2048, 110], m: 1, a: .62, lod: 1, run: 1.6, v: .3, blur: 1 }] },
-    { src: 'kolarz', h: 1600, fx: .5, fy: .5, mx: .46, my: .5, shake: .35, quads: [
-      { q: [1080, 800, 1700, 800, 2440, 1245, 1080, 1245], mq: [1075, 860, 1400, 860, 1560, 1190, 1085, 1190], r: [0, 0, 2048, 800], m: 0, gain: 1, lod: .2, grow: 1 },
-      { q: [745, 488, 965, 488, 960, 540, 750, 540], r: [0, 900, 800, 180], m: 1, a: .9 }] }
+    { src: 'gala', h: 1800, fx: .52, fy: .69, zoom: 1.02, mx: .525, my: .5, flash: 1, quads: [
+      { q: [997, 1055, 1519, 1055, 1519, 1368, 997, 1368], r: [0, 0, 1100, 660], m: 2, gain: 1.1 },
+      { q: [1121, 243, 1559, 243, 1559, 511, 1121, 511], r: [0, 0, 1100, 660], m: 2, gain: 1.05 },
+      { q: [322, 1039, 703, 1039, 703, 1352, 322, 1352], r: [1200, 0, 800, 660], m: 2, gain: .84 },
+      { q: [1811, 1047, 2192, 1047, 2192, 1360, 1811, 1360], r: [1200, 0, 800, 660], m: 2, gain: .84 }] }
   ];
 
   /* ---------- nadruki rysowane na zwykłym canvasie ---------- */
@@ -78,12 +78,16 @@
     var n = Math.max(1, Math.min(most || 6, Math.floor(2048 / (w + 170)))), slot = 2048 / n;
     for (var i = 0; i < n; i++) g.drawImage(pic, i * slot + slot / 2 - 700, y);
   }
+  function panel(g, x, y, w, h) {   // tło ekranu: jasne pod wgrane logo, inaczej niebieski gradient
+    if (logo) g.fillStyle = '#F2F5FB';
+    else { var b = g.createLinearGradient(x, y + h, x + w, y); b.addColorStop(0, '#1238E6'); b.addColorStop(.6, '#1F6BFF'); b.addColorStop(1, '#19B4FF'); g.fillStyle = b; }
+    g.fillRect(x, y, w, h);
+  }
   var draw = {
-    hokej: function (g) {
-      if (logo) g.fillStyle = '#F2F5FB';
-      else { var b = g.createLinearGradient(0, 440, 1024, 0); b.addColorStop(0, '#1238E6'); b.addColorStop(.6, '#1F6BFF'); b.addColorStop(1, '#19B4FF'); g.fillStyle = b; }
-      g.fillRect(0, 0, 1044, 460); mark(g, 56, 80, 912, 280, '#FFFFFF', true);
-      mark(g, 90, 530, 1868, 262, INK, true);
+    sala: function (g) {
+      panel(g, 0, 0, 2048, 780); mark(g, 330, 190, 1388, 290, '#FFFFFF', true);
+      g.fillStyle = logo ? INK : '#FFFFFF'; g.globalAlpha = .82; g.textAlign = 'center'; if ('letterSpacing' in g) g.letterSpacing = '0em';
+      g.font = '500 62px Inter, sans-serif'; g.fillText('Plan współpracy na sezon', 1024, 610); g.globalAlpha = 1;
     },
     mecz: function (g) {
       strip(g, 0, 150, '#F1F4FA', INK, true); strip(g, 200, 130, '#0D1122', '#FFFFFF');
@@ -91,9 +95,12 @@
     },
     tenis: function (g) { mark(g, 40, 30, 1968, 447, '#F6EEE6'); },
     zagle: function (g) { mark(g, 30, 30, 964, 270, INK, true); mark(g, 40, 440, 1968, 250, INK, true); },
-    kosz: function (g) { strip(g, 0, 158, null, INK, true, 2); },
     motor: function (g) { mark(g, 30, 25, 1476, 220, INK, true); strip(g, 400, 110, null, INK, true, 4); },
-    kolarz: function (g) { mark(g, 40, 30, 1968, 740, '#F4F3EF', false, 1.9); mark(g, 20, 915, 760, 150, INK, true); }
+    taras: function (g) { mark(g, 40, 40, 1968, 520, INK, true); },
+    gala: function (g) {
+      panel(g, 0, 0, 1120, 680); mark(g, 90, 150, 920, 360, '#FFFFFF', true);
+      g.fillStyle = '#F2F5FB'; g.fillRect(1180, 0, 868, 680); mark(g, 1260, 170, 680, 320, INK, true);
+    }
   };
 
   /* ---------- WebGL ---------- */
@@ -185,7 +192,7 @@
     if (!s.ok) return;
     if (!s.fresh) paint(s);
     var w = canvas.width, h = canvas.height, slim = w / h < 1.25, still = calm.matches;
-    var push = still ? 1.04 : 1.035 + .06 * (1 - Math.exp(-time / 6)); push *= s.zoom || 1;
+    var push = still ? 1.04 : 1.035 + .06 * (1 - Math.exp(-time / 6)); push *= (slim && s.mz) || s.zoom || 1;
     var ph = 2400 / s.h, a = (w / h) / ph, vw = (a > 1 ? 1 : a) / push, vh = (a > 1 ? 1 / a : 1) / push;
     var fx = slim ? s.mx : s.fx, fy = slim ? s.my : s.fy, jx = 0, jy = 0;
     if (slim && s.pan) { var k = still ? 1 : Math.min(1, Math.max(0, (time - 1.2) / 3.4)); fx = s.pan[0] + (s.pan[1] - s.pan[0]) * k * k * (3 - 2 * k); }
@@ -204,7 +211,7 @@
     });
     while (Q.length < 36) Q.push(0); while (R.length < 16) { R.push(0); K.push(0); E.push(0); }
     gl.uniform4f(U.cam, x, y, vw, vh); gl.uniform1f(U.asp, ph); gl.uniform1f(U.rot, s.sway && !still ? Math.sin(time * .7) * .009 : 0);
-    gl.uniform2f(U.par, ptr.x * .007 + (still ? 0 : Math.sin(time * .5) * .0022), ptr.y * .007);
+    gl.uniform2f(U.par, (s.par || 1) * ptr.x * .007 + (still ? 0 : Math.sin(time * .5) * .0022), (s.par || 1) * ptr.y * .007);
     gl.uniformMatrix3fv(U.Q, false, Q); gl.uniform4fv(U.R, R); gl.uniform4fv(U.K, K); gl.uniform4fv(U.E, E);
     gl.uniform1i(U.n, s.quads.length); gl.uniform1f(U.t, still ? 0 : time); gl.uniform1f(U.al, alpha);
     gl.uniform1f(U.fl, s.flash ? flash : 0); gl.uniform2f(U.fp, fpx, fpy); gl.uniform2f(U.res, w, h);
