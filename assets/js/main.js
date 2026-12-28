@@ -9,13 +9,11 @@
   var root = document.documentElement;
   var reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   var EASE = 'power3.out';
-  var DUR = 1;          // wolniej, żeby było widać, że elementy się pojawiają (tylko za pierwszym razem)
-  var RISE = 40;
 
   document.addEventListener('DOMContentLoaded', function () {
     var hasGsap = !!(window.gsap && window.ScrollTrigger);
     if (hasGsap) gsap.registerPlugin(ScrollTrigger);
-    else root.classList.remove('anim');
+    window.smReady = true;   // skrypt w <head> wie, że nie trzeba zdejmować klasy .anim
 
     initMenu();
     initStickyHeader(hasGsap);
@@ -23,6 +21,7 @@
     initPitch();
     initProcess(hasGsap);
     initTrust(hasGsap);
+    initReveal();
 
     if (hasGsap) {
       initAnimations();
@@ -147,6 +146,53 @@
   }
 
   /* =========================================================
+     POJAWIANIE SIĘ TREŚCI
+     Bez ScrollTriggera: IntersectionObserver patrzy na to, co naprawdę widać na ekranie,
+     więc nie zależy od tempa wczytywania zdjęć, fontów ani od przeliczania pozycji.
+     Sam ruch jest w CSS (.is-in). Hero i pasek „Zaufały nam” wchodzą czystym CSS.
+     ========================================================= */
+  function initReveal() {
+    if (!('IntersectionObserver' in window)) { root.classList.remove('anim'); return; }
+    // grupa: obserwujemy pojemnik, elementy wchodzą po kolei
+    var groups = [
+      ['.points', '[data-anim="card"]', 0.15],
+      ['.skills__grid', '[data-anim="card"]', 0.08],
+      ['[data-process-viewport]', '[data-anim="card"]', 0.12],
+      ['.steps', '[data-anim="card"]', 0.12],
+      ['.questions', '.question', 0.15],
+      ['[data-split]', '.chip', 0.1]
+    ];
+    var targets = new Map();
+    groups.forEach(function (g) {
+      document.querySelectorAll(g[0]).forEach(function (box) {
+        var els = Array.prototype.slice.call(box.querySelectorAll(g[1]));
+        els.forEach(function (el, i) { el.style.setProperty('--d', (i * g[2]).toFixed(2) + 's'); });
+        targets.set(box, els);
+      });
+    });
+    document.querySelectorAll('.reveal, [data-anim="card"]').forEach(function (el) {
+      var grouped = false;
+      targets.forEach(function (els) { if (els.indexOf(el) > -1) grouped = true; });
+      if (!grouped) targets.set(el, [el].concat(targets.get(el) || []));   // pojemnik grupy też może się pojawiać
+    });
+    function show(t) {
+      targets.get(t).forEach(function (el) { el.classList.add('is-in'); });
+      io.unobserve(t);
+    }
+    var io = new IntersectionObserver(function (entries) {
+      var n = 0;
+      entries.forEach(function (en) {
+        var above = en.boundingClientRect.bottom < 0;
+        if (!en.isIntersecting && !above) return;
+        var els = targets.get(en.target);
+        if (els.length === 1 && !above) els[0].style.setProperty('--d', (n++ * 0.1).toFixed(2) + 's');
+        show(en.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    targets.forEach(function (els, t) { io.observe(t); });
+  }
+
+  /* =========================================================
      ANIMACJE SEKCJI
      ========================================================= */
   function initAnimations() {
@@ -155,71 +201,12 @@
     mm.add({ motion: '(prefers-reduced-motion: no-preference)', still: '(prefers-reduced-motion: reduce)' }, function (ctx) {
       var still = ctx.conditions.still;
 
-      heroIntro(still);
-      reveals(still);
-      cardGroups(still);
       aboutWords(still);
       splitPhotos(still);
       bulletOs(still);
       band(still);
       contact(still);
       footer(still);
-    });
-  }
-
-  /* 2. Hero po załadowaniu */
-  function heroIntro(still) {
-    var bar = document.querySelector('.site-header__bar');
-    var lines = gsap.utils.toArray('.hero__title .line > span');
-    var tiles = gsap.utils.toArray('.hero__tiles > .tile');
-    var img = document.querySelector('.hero__img');
-
-    if (still) {
-      gsap.set(lines, { yPercent: 0, y: 0 });
-      gsap.fromTo([bar].concat(tiles), { opacity: 0 }, { opacity: 1, duration: 0.3 });
-      return;
-    }
-    var tl = gsap.timeline({ defaults: { ease: EASE } });
-    if (img) tl.fromTo(img, { scale: 1.08 }, { scale: 1, duration: 1.6, ease: 'power2.out' }, 0);
-    tl.fromTo(bar, { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.6 }, 0.1)
-      .fromTo(lines, { yPercent: 105, y: 0 }, { yPercent: 0, y: 0, duration: 1, stagger: 0.1, ease: 'power4.out' }, 0.15)
-      .fromTo(tiles, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: DUR, stagger: 0.08 }, 0.4);
-  }
-
-  /* 1. Nagłówki, akapity – wjazd od dołu, raz, przy 85% */
-  function reveals(still) {
-    ScrollTrigger.batch('.reveal', {
-      start: 'top 85%',
-      once: true,
-      onEnter: function (els) {
-        gsap.fromTo(els, still ? { opacity: 0 } : { opacity: 0, y: RISE },
-          { opacity: 1, y: 0, duration: still ? 0.3 : DUR, ease: EASE, stagger: still ? 0 : 0.12, overwrite: true });
-      }
-    });
-  }
-
-  /* 8 + karty: każda grupa kart wjeżdża po kolei */
-  function cardGroups(still) {
-    var groups = [
-      { sel: '.points [data-anim="card"]', stagger: 0.15 },
-      { sel: '.skills__grid [data-anim="card"]', stagger: 0.1, icon: '.skill__icon' },
-      { sel: '.process__track [data-anim="card"]', stagger: 0.12, x: true },
-      { sel: '.steps [data-anim="card"]', stagger: 0.12 }
-    ];
-    groups.forEach(function (g) {
-      var els = gsap.utils.toArray(g.sel);
-      if (!els.length) return;
-      if (still) {
-        ScrollTrigger.create({ trigger: els[0], start: 'top 85%', once: true, onEnter: function () { gsap.to(els, { opacity: 1, duration: 0.3 }); } });
-        return;
-      }
-      var tl = gsap.timeline({ scrollTrigger: { trigger: els[0], start: 'top 88%', once: true } });
-      tl.fromTo(els, g.x ? { opacity: 0, x: 80 } : { opacity: 0, y: RISE },
-        { opacity: 1, x: 0, y: 0, duration: DUR, ease: EASE, stagger: g.stagger, clearProps: 'transform' });
-      if (g.icon) {
-        tl.fromTo(els.map(function (e) { return e.querySelector(g.icon); }).filter(Boolean),
-          { scale: 0.6, rotate: -12 }, { scale: 1, rotate: 0, duration: 0.8, ease: 'back.out(2)', stagger: g.stagger }, 0.3);
-      }
     });
   }
 
@@ -256,10 +243,6 @@
       '--sep': '0px', ease: 'none',
       scrollTrigger: { trigger: split, start: 'top 95%', end: 'center 55%', scrub: 0.6 }
     });
-    gsap.fromTo(gsap.utils.toArray('[data-split] .chip'), { opacity: 0, y: 10 }, {
-      opacity: 1, y: 0, duration: 0.5, ease: EASE, stagger: 0.1,
-      scrollTrigger: { trigger: split, start: 'center 70%', once: true }
-    });
   }
 
   /* 6. Punktory – połówki małego O złączają się */
@@ -279,21 +262,13 @@
   /* 9. Pasek ze zdjęciem – paralaksa, karty pytań, cyfry wskakują */
   function band(still) {
     var media = document.querySelector('.band__media');
-    var qs = gsap.utils.toArray('.question');
-    if (still) {
-      ScrollTrigger.create({ trigger: '.questions', start: 'top 90%', once: true, onEnter: function () { gsap.to(qs, { opacity: 1, duration: 0.3 }); } });
-      return;
-    }
+    if (still) return;
     if (media) {
       gsap.fromTo(media, { yPercent: 0 }, {
         yPercent: -6, ease: 'none',
         scrollTrigger: { trigger: '.band', start: 'top bottom', end: 'bottom top', scrub: true }
       });
     }
-    var tl = gsap.timeline({ scrollTrigger: { trigger: '.questions', start: 'top 90%', once: true } });
-    tl.fromTo(qs, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: DUR, ease: EASE, stagger: 0.15 })
-      .fromTo(qs.map(function (q) { return q.querySelector('.question__no'); }), { scale: 0.6 },
-        { scale: 1, duration: 0.5, ease: 'back.out(3)', stagger: 0.12 }, 0.2);
   }
 
   /* Kontakt – karta formularza i lista kroków */
@@ -321,11 +296,6 @@
       g.appendChild(c);
     });
     mark.appendChild(g);
-    if (still) return;
-    gsap.fromTo('.footer__top, .footer__bottom', { opacity: 0, y: 16 }, {
-      opacity: 1, y: 0, duration: DUR, ease: EASE, stagger: 0.12,
-      scrollTrigger: { trigger: '.footer', start: 'top 90%', once: true }
-    });
   }
 
   /* =========================================================
@@ -337,17 +307,6 @@
     if (!trust || !hasGsap) return;
     var viewport = trust.querySelector('.trust__viewport');
     var list = trust.querySelector('.trust__list');
-    var items = gsap.utils.toArray(list.children);
-    var label = trust.querySelector('.trust__label');
-
-    // wjazd przy starcie strony (po kaflach hero)
-    if (reduced()) {
-      gsap.fromTo([label].concat(items), { opacity: 0 }, { opacity: 1, duration: 0.3, delay: 0.2 });
-    } else {
-      gsap.timeline({ delay: 0.75 })
-        .fromTo(label, { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.6, ease: EASE })
-        .fromTo(items, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: EASE, stagger: 0.07, clearProps: 'transform' }, 0.1);
-    }
 
     var mm = gsap.matchMedia();
     mm.add('(max-width: 1023.98px) and (prefers-reduced-motion: no-preference)', function () {
@@ -358,7 +317,6 @@
       clone.setAttribute('aria-hidden', 'true');
       clone.removeAttribute('aria-labelledby');
       clone.querySelectorAll('svg').forEach(function (s) { s.removeAttribute('role'); s.removeAttribute('aria-label'); });
-      gsap.set(clone.children, { opacity: 1 });
       viewport.appendChild(track);
       track.appendChild(list);
       track.appendChild(clone);
@@ -494,7 +452,7 @@
     var next = section.querySelector('[data-process-next]');
     var n = stages.length;
     var active = 0;
-    var pinST = null;   // ScrollTrigger, gdy sekcja jest przyklejona
+    var pinST = null;   // położenie przyklejonej sekcji: { start, run }
     var navLock = false; // podczas przewijania strzałkami nie przełączamy etapów pośrednich
 
     function setActive(i) {
@@ -534,7 +492,7 @@
       i = clamp(i, 0, n - 1);
       if (pinST) {
         // ten sam przelicznik co w onUpdate: etap i ⇔ postęp i / (n - 1)
-        var y = pinST.start + (i / (n - 1)) * (pinST.end - pinST.start);
+        var y = window.scrollY + section.getBoundingClientRect().top + (i / (n - 1)) * pinST.run;
         setActive(i);
         navLock = true;
         smoothScrollTo(y, 0.8, function () { navLock = false; }, 'power2.out');   // scrub osi dodaje miękki start
@@ -548,44 +506,36 @@
 
     setActive(0);
 
-    if (!hasGsap) return;
-
-    // Komputer: przyklejenie sekcji i przesuw osi w poziomie
-    var mm = gsap.matchMedia();
-    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', function () {
-      section.classList.add('is-pinned');
-      viewport.scrollLeft = 0;
-      function distance() {
-        var vpRect = viewport.getBoundingClientRect();
-        var padL = parseFloat(getComputedStyle(viewport).paddingLeft) || 0;
-        var lastRight = stages[n - 1].offsetLeft + stages[n - 1].offsetWidth;   // względem tracka
-        // ostatnia karta kończy się przy prawej krawędzi kontenera (tam gdzie zaczyna się lewy margines)
-        return Math.max(0, padL + lastRight - (vpRect.width - padL));
-      }
-      var tween = gsap.to(track, {
-        x: function () { return -distance(); },
-        ease: 'none',
-        scrollTrigger: {
-          trigger: pin,
-          start: 'top top',
-          end: function () { return '+=' + Math.max(600, distance() * 1.1); },
-          pin: true,
-          scrub: 0.6,
-          invalidateOnRefresh: true,
-          anticipatePin: 1,
-          onUpdate: function (self) {
-            // etap aktywny = postęp przewijania podzielony na 5 równych części
-            if (!navLock) setActive(Math.round(self.progress * (n - 1)));
-          }
-        }
-      });
-      pinST = tween.scrollTrigger;
-      return function () {
-        pinST = null;
-        section.classList.remove('is-pinned');
-        gsap.set(track, { clearProps: 'transform' });
-        setActive(0);
-      };
-    });
+    // Komputer: sekcja przykleja się przez CSS (position: sticky), a przewijanie przesuwa oś w poziomie.
+    // Bez „pin” ze ScrollTriggera: tamto opierało się na zmierzonych pozycjach i przy zmianie wysokości strony etapy nachodziły na kolejną sekcję.
+    var mq = window.matchMedia('(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)');
+    if (!(window.CSS && CSS.supports && CSS.supports('overflow', 'clip'))) return;
+    var x = 0, loop = 0;
+    function measure() {
+      var padL = parseFloat(getComputedStyle(viewport).paddingLeft) || 0;
+      var last = stages[n - 1].offsetLeft + stages[n - 1].offsetWidth;
+      pinST.dist = Math.max(0, padL + last - (viewport.clientWidth - padL));
+      pinST.run = Math.max(600, pinST.dist * 1.1);
+      section.style.setProperty('--run', pinST.run + 180 + 'px');   // na końcu chwila na ostatni etap
+    }
+    function follow() {
+      loop = 0;
+      if (!pinST) return;
+      var p = clamp(-section.getBoundingClientRect().top / pinST.run, 0, 1), to = -p * pinST.dist;
+      x += (to - x) * 0.18;
+      if (Math.abs(to - x) < 0.3) x = to;
+      track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+      if (!navLock) setActive(Math.round(p * (n - 1)));
+      if (x !== to) loop = requestAnimationFrame(follow);
+    }
+    function ask() { if (pinST && !loop) loop = requestAnimationFrame(follow); }
+    function toggle() {
+      if (mq.matches && !pinST) { pinST = {}; section.classList.add('is-pinned'); viewport.scrollLeft = 0; measure(); ask(); }
+      else if (!mq.matches && pinST) { pinST = null; section.classList.remove('is-pinned'); track.style.transform = ''; x = 0; setActive(0); }
+    }
+    toggle();
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', function () { toggle(); if (pinST) { measure(); ask(); } });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (pinST) { measure(); ask(); } });
   }
 })();
