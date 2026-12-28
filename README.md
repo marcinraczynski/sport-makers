@@ -4,6 +4,8 @@ Statyczny HTML/CSS/JS według `design/V8.html` i `design/brief.md`.
 
 ## Struktura
 - `index.html` – strona
+- `polityka-prywatnosci.html` – polityka prywatności; miejsca `<mark class="todo">` trzeba uzupełnić przed startem
+- `assets/js/w-grze.js` – sekcja „Zobacz swoją markę w grze” (WebGL2)
 - `assets/css/main.css` – wszystkie style (tokeny na górze pliku)
 - `assets/js/main.js` – menu, animacje, suwak, oś czasu, formularz
 - `assets/js/vendor/` – GSAP 3.12.5 + ScrollTrigger (lokalnie)
@@ -15,6 +17,6 @@ Statyczny HTML/CSS/JS według `design/V8.html` i `design/brief.md`.
 `python3 -m http.server` w tym katalogu i otwórz http://localhost:8000 (fonty nie ładują się z `file://`).
 
 ## Sekcja „Zobacz swoją markę w grze” (`#w-grze`)
-- Nazwa i kolor wpisane przez gościa trafiają na koszulkę, telebim i ekran telefonu (`[data-brand]`, zmienne `--brand` / `--on-brand`). Nazwa przechodzi też do pola „Firma lub organizacja” w formularzu.
-- Każda scena ma stały układ współrzędnych zdjęcia (szerokość 1600), JS tylko ją skaluje i kadruje (`data-x`, `data-y`, `data-zoom`). Perspektywa telebimu i telefonu to gotowe `matrix3d` w HTML: po zmianie zdjęcia trzeba je policzyć od nowa.
-- Zdjęcia: darmowa kolekcja Adobe Stock 351266669, 393242198, 1216697688. Rękawy koszulki: `tools/build-koszulka.py`.
+- Siedem scen: loft, mecz, tenis, golf, taras, billboard, gala. Opis pól i efektów jest na górze `assets/js/w-grze.js`.
+- Każda scena to zdjęcie `gra-*.webp` i mapa `gra-*-mapa.webp`. Buduje je `tools/build-w-grze.py`.
+- Obraz nie reaguje na kursor i się nie wygina. Logo gościa nie opuszcza przeglądarki, a nazwa przechodzi do pola „Firma lub organizacja”.

@@ -15,6 +15,7 @@
     if (hasGsap) gsap.registerPlugin(ScrollTrigger);
     window.smReady = true;   // skrypt w <head> wie, że nie trzeba zdejmować klasy .anim
 
+    initHashAlign();
     initMenu();
     initStickyHeader(hasGsap);
     initCurrentSection();
@@ -69,6 +70,19 @@
     smoothScrollTo(el.getBoundingClientRect().top + window.scrollY);
     if (history.replaceState) history.replaceState(null, '', id);
   });
+
+  /* Wejście z podstrony pod adres z #: po wczytaniu wysokości sekcji się zmieniają,
+     więc wyrównujemy pozycję jeszcze raz, chyba że gość już sam przewija. */
+  function initHashAlign() {
+    var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (!target) return;
+    var moved = false;
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) {
+      window.addEventListener(n, function () { moved = true; }, { passive: true, once: true });
+    });
+    function align() { if (!moved) target.scrollIntoView({ behavior: 'auto' }); }
+    window.addEventListener('load', function () { align(); setTimeout(align, 350); });
+  }
 
   /* =========================================================
      MENU MOBILNE (poniżej 1024 px)

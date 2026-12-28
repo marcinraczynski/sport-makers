@@ -19,7 +19,6 @@
   var DUR = 6.5;                     // sekundy na jedną scenę
   var INK = '#0B1026', logo = null;  // logo: {full, mono}
   var cur = 0, prev = -1, mixT = 1, t = 0, flash = 0, paused = calm.matches, dirty = true;
-  var ptr = { x: 0, y: 0, tx: 0, ty: 0 };
 
   /* ---------- sceny ----------
      fx, fy – środek kadru, mx, my – na wąskim ekranie (marka ma być w górnej części, na dole leży tekst);
@@ -27,10 +26,11 @@
      r – wycinek arkusza nadruków; m – sposób: 0 farba, 1 druk na jasnym, 2 ekran; lod – nieostrość, gain – jasność,
      run – ile razy powtórzyć w ruchu, v – prędkość, a – krycie, grow – nadruk pojawia się od lewej, flag – tkanina na wietrze,
      proj – rzutnik się rozgrzewa, slide – kolejne plansze billboardu.
+     Obraz nigdy się nie wygina i nie reaguje na kursor (uwaga Marcina, 28.12): rusza się tylko cała kamera i światło.
      cam – wejście kamery: z zbliżenie, x, y przesunięcie, r obrót, d czas; foc – ostrość wędruje od tej głębi; air – efekty w powietrzu */
   var ATLAS = 2048, SPOT = 676;
   var scenes = [
-    { src: 'loft', h: 1601, par: .3, fx: .5, fy: .36, mx: .5, my: .36, mz: 1.02, foc: 1, cam: { z: 1.75, x: 0, y: -.12, r: 0, d: 2.6 }, air: { dust: .8 }, quads: [
+    { src: 'loft', h: 1601, fx: .5, fy: .36, mx: .5, my: .36, mz: 1.02, foc: 1, cam: { z: 1.75, x: 0, y: -.12, r: 0, d: 2.6 }, air: { dust: .8 }, quads: [
       { q: [721, 78, 1651, 63, 1664, 760, 729, 774], r: [0, 0, 2048, 1520], m: 1, proj: 1 }] },
     { src: 'mecz', h: 1276, fx: .5, fy: .5, mx: .5, my: .4, flash: 1, pan: [.46, .81], foc: 1, cam: { z: 1.32, x: -.12, y: .02, r: -.05, d: 2.2 }, air: { crowd: 1 }, quads: [
       { q: [0, 635, 2400, 580, 2400, 650, 0, 719], r: [0, 0, 2048, 150], m: 0, lod: .3, gain: 1, run: 2.2, v: .035 },
@@ -38,11 +38,11 @@
       { q: [960, 223, 1279, 218, 1282, 314, 956, 320], r: [0, 400, 640, 190], m: 0, lod: .1, gain: .95 }] },
     { src: 'tenis', h: 1600, fx: .5, fy: .36, mx: .47, my: .44, cam: { z: 1.2, x: 0, y: .06, r: .34, d: 2.8 }, air: { dust: .5 }, quads: [
       { q: [230, 130, 2170, 130, 2170, 610, 230, 610], mq: [590, 240, 1690, 240, 1690, 590, 590, 590], r: [0, 0, 2048, 507], m: 0, gain: .97, lod: .25, grow: 1 }] },
-    { src: 'golf', h: 1266, fx: .5, fy: .5, mx: .5, my: .4, pan: [.3, .74], par: .5, foc: 0, cam: { z: 1.5, x: -.2, y: -.06, r: 0, d: 3 }, air: { dust: .35, cloud: 1 }, quads: [
+    { src: 'golf', h: 1266, fx: .5, fy: .5, mx: .5, my: .4, pan: [.3, .74], foc: 0, cam: { z: 1.5, x: -.2, y: -.06, r: 0, d: 3 }, air: { dust: .35, cloud: 1 }, quads: [
       { q: [1498, 20, 2290, 20, 2290, 680, 1498, 680], r: [0, 0, 2048, 1706], m: 0, flag: 1 }] },
     { src: 'taras', h: 1601, fx: .46, fy: .64, mx: .43, my: .62, zoom: 1.1, mz: 1.3, foc: 1, cam: { z: 1.45, x: 0, y: -.05, r: 0, d: 2.6 }, air: { dust: .4, lamp: 1 }, quads: [
       { q: [672, 735, 1366, 758, 1366, 960, 672, 965], r: [0, 0, 2048, 600], m: 1, a: .9, lod: .3, proj: 1 }] },
-    { src: 'billboard', h: 1600, fx: .46, fy: .47, mx: .4, my: .42, par: .7, extra: ['motor', 'zagle'], cam: { z: 2.5, x: -.03, y: -.075, r: -.13, d: 3.2 }, air: { trail: 1 }, quads: [
+    { src: 'billboard', h: 1600, fx: .46, fy: .47, mx: .4, my: .42, extra: ['motor', 'zagle'], cam: { z: 2.5, x: -.03, y: -.075, r: -.13, d: 3.2 }, air: { trail: 1 }, quads: [
       { q: [326, 191, 1682, 443, 1683, 954, 315, 772], r: [0, 0, 2048, SPOT], m: 0, gain: .97, slide: 0 },
       { q: [326, 191, 1682, 443, 1683, 954, 315, 772], r: [0, 0, 2048, SPOT], m: 0, gain: .97, slide: 1 }] },
     { src: 'gala', h: 1800, fx: .52, fy: .7, vmax: .66, mx: .525, my: .5, flash: 1, cam: { z: 1.6, x: 0, y: -.3, r: 0, d: 3.2 }, air: { beam: 1 }, quads: [
@@ -142,14 +142,11 @@
   var FS = `#version 300 es
 precision highp float;in vec2 v;out vec4 o;
 uniform sampler2D P,M,B;uniform vec4 cam,air,air2;uniform mat3 Q[4];uniform vec4 R[4],K[4],E[4];
-uniform int n,S;uniform float t,fl,al,rot,asp,zb,ev;uniform vec2 res,fp,par,foc;
+uniform int n,S;uniform float t,fl,al,rot,asp,zb,ev;uniform vec2 res,fp,foc;
 float rnd(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rnd(i),rnd(i+vec2(1,0)),f.x),mix(rnd(i+vec2(0,1)),rnd(i+1.),f.x),f.y);}
 vec3 look(vec2 p){
-  p-=par*(texture(M,p).g-.35);                                     // pierwszy plan przesuwa się mocniej niż tło
   vec4 m=texture(M,p);
-  if(air.w>0.){vec2 g=floor(p*vec2(210,118));float r=rnd(g);       // trybuny żyją
-    p+=vec2(sin(t*(1.5+3.*r)+r*40.),cos(t*(2.+4.*r)+r*70.))*vec2(.00042,.0009)*air.w*step(p.y,.43)*step(m.g,.3);}
   float bl=foc.y*smoothstep(0.,.75,abs(m.g-foc.x));vec3 c;
   if(foc.y>.01){c=vec3(0);float L=max(0.,bl*2.6);                  // ostrość wędruje w głąb kadru
     for(int i=0;i<10;i++){float a=float(i)*2.4,r=sqrt((float(i)+.5)/10.);c+=textureLod(P,p+vec2(cos(a),sin(a)*asp)*r*bl*.0065,L).rgb*.1;}
@@ -170,11 +167,13 @@ vec3 look(vec2 p){
       vec2 w=u+d;float x=k.z>0.?fract(w.x*k.z+t*k.w):clamp(w.x,0.,1.);
       b+=textureLod(B,vec2(r.x+x*r.z,r.y+clamp(w.y,0.,1.)*r.w)/2048.,ld)*.25;}
     float li=m.b*2.;li=mix(1.,li,smoothstep(.03,.08,abs(li-1.)));   // drobny szum mapy nie ma wpływu na światło
+    if(k.z>0.||e.x>1.5)li*=1.+.3*exp(-pow((u.x-fract(t*.17+float(i)*.11)*1.8+.4)*6.,2.));   // światło przebiega po ekranach
     float a=m.r*e.y*cov;if(e.z>0.)a*=1.-smoothstep(e.z-.12,e.z,u.x);
-    if(e.x>1.5){float px=.94+.06*step(.35,fract(u.y*(i==0?46.:40.)));c=c*(1.-b.a*a)+b.rgb*k.y*px*a;}
+    if(e.x>1.5){float px=.94+.06*step(.35,fract(u.y*(i==0?46.:40.)));c=c*(1.-b.a*a)+b.rgb*k.y*px*li*a;}
     else if(e.x>.5)c*=mix(vec3(1),b.rgb+1.-b.a,a);                 // druk: faktura podłoża zostaje
     else c=c*(1.-b.a*a)+b.rgb*li*k.y*sh*a;}
   vec2 w=vec2(p.x*asp,p.y);
+  if(air.w>0.)c*=1.+air.w*.22*(ns(w*vec2(2.2,3.4)+vec2(t*.16,t*.05))-.5)*(1.-smoothstep(.4,.47,p.y));   // po trybunach przesuwa się światło, obraz stoi
   if(air.y>0.){                                                    // reflektory nad salą
     for(int i=0;i<5;i++){float f=float(i);vec2 d=w-vec2((.12+.19*f)*asp,.08);float an=atan(d.x,d.y)-sin(t*(.34+.07*f)+f*1.9)*.42;
       float bm=smoothstep(.075,0.,abs(an))*smoothstep(1.05,.1,length(d))*(.75+.25*ns(w*7.+t*.25));
@@ -232,7 +231,7 @@ void main(){
     gl.linkProgram(prog); gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(gl.getAttribLocation(prog, 'a')); gl.vertexAttribPointer(gl.getAttribLocation(prog, 'a'), 2, gl.FLOAT, false, 0, 0);
-    ['P', 'M', 'B', 'cam', 'Q', 'R', 'K', 'E', 'n', 't', 'fl', 'al', 'rot', 'asp', 'res', 'fp', 'par', 'air', 'air2', 'S', 'zb', 'ev', 'foc'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    ['P', 'M', 'B', 'cam', 'Q', 'R', 'K', 'E', 'n', 't', 'fl', 'al', 'rot', 'asp', 'res', 'fp', 'air', 'air2', 'S', 'zb', 'ev', 'foc'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     gl.uniform1i(U.P, 0); gl.uniform1i(U.M, 1); gl.uniform1i(U.B, 2);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); ready = false; stage.classList.remove('is-live'); });
@@ -271,7 +270,7 @@ void main(){
     var fx = slim ? s.mx : s.fx, fy = slim && !(s.vmax && over.matches) ? s.my : s.fy;
     if (slim && s.pan) { var k = still ? 1 : Math.min(1, Math.max(0, (time - 1.2) / 3.4)); fx = s.pan[0] + (s.pan[1] - s.pan[0]) * k * k * (3 - 2 * k); }
     fx += c.x * off; fy += c.y * off;
-    if (!still) { fx += Math.sin(time * .43) * .002; fy += Math.sin(time * .61 + 1) * .0024; }
+    if (!still) { fx += Math.sin(time * .38) * .006; fy += Math.sin(time * .53) * .004; }
     var mx = .002 + Math.abs(Math.sin(rot)) * vh / ph / 2, my = .002 + Math.abs(Math.sin(rot)) * vw * ph / 2;
     var x = Math.min(1 - vw - mx, Math.max(mx, fx - vw / 2)), y = Math.min(1 - vh - my, Math.max(my, fy - vh / 2));
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.P); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, s.M); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, s.B);
@@ -288,7 +287,6 @@ void main(){
     while (Q.length < 36) Q.push(0); while (R.length < 16) { R.push(0); K.push(0); E.push(0); }
     var r = s.air || {}, come = still ? 0 : Math.max(0, 1 - time / .7), blur = Math.max(out || 0, come * come);
     gl.uniform4f(U.cam, x, y, vw, vh); gl.uniform1f(U.asp, ph); gl.uniform1f(U.rot, rot);
-    gl.uniform2f(U.par, (s.par || 1) * ptr.x * .007 + (still ? 0 : Math.sin(time * .5) * .0022 + off * .03), (s.par || 1) * ptr.y * .007 + off * .012);
     gl.uniformMatrix3fv(U.Q, false, Q); gl.uniform4fv(U.R, R); gl.uniform4fv(U.K, K); gl.uniform4fv(U.E, E);
     gl.uniform4f(U.air, still ? 0 : r.dust || 0, still ? 0 : r.beam || 0, still ? 0 : r.trail || 0, still ? 0 : r.crowd || 0);
     gl.uniform4f(U.air2, still ? 0 : r.lamp || 0, still ? 0 : r.cloud || 0, 0, 0);
@@ -344,7 +342,6 @@ void main(){
     if (calm.matches && !dirty) return;
     size(); gl.viewport(0, 0, canvas.width, canvas.height);
     if (shots.length && t > shots[0]) { shots.shift(); flash = .2 + Math.random() * .12; fpx = Math.random(); fpy = .15 + Math.random() * .3; }
-    ptr.x += (ptr.tx - ptr.x) * .08; ptr.y += (ptr.ty - ptr.y) * .08;
     flash = flash > .01 ? flash * Math.pow(.0018, dt) : 0;
     mixT = Math.min(1, mixT + dt / .7);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -396,12 +393,6 @@ void main(){
     $('[data-play-logo-text]').textContent = 'Zmień logo';
     refresh(); touch();
   }
-
-  stage.addEventListener('pointermove', function (e) {
-    if (e.pointerType !== 'mouse' || calm.matches) return;
-    var r = stage.getBoundingClientRect(); ptr.tx = ((e.clientX - r.left) / r.width - .5) * -2; ptr.ty = ((e.clientY - r.top) / r.height - .5) * -2;
-  });
-  stage.addEventListener('pointerleave', function () { ptr.tx = ptr.ty = 0; });
 
   if (paused) hold(true);
   refresh(true);
