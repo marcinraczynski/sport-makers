@@ -361,42 +361,46 @@
             <input class="play__input" id="play-name" type="text" maxlength="22" placeholder="Nazwa Twojej firmy" autocomplete="off" spellcheck="false" data-play-name>
             <label class="play__logo"><input class="sr-only" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" data-play-logo><span data-play-logo-text>Wgraj logo</span></label>
           </div>
+          <small class="play__note">To wizualizacja. Logo nie opuszcza Twojej przeglądarki.</small>
         </div>
       </div>
 
       <div class="play__stage reveal" data-play-stage>
-        <img class="play__poster" src="assets/img/gra-kadr.webp" alt="Wizualizacja: Twoja marka na ekranie w sali zarządu podczas planowania współpracy" width="1600" height="800" loading="lazy" decoding="async">
-        <canvas class="play__canvas" data-play-canvas aria-hidden="true"></canvas>
-        <button class="play__pause" type="button" data-play-pause aria-label="Zatrzymaj pokaz"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="pause" d="M6 4h3v12H6zM11 4h3v12h-3z"/><path class="go" d="M6 3.5v13l10-6.5z"/></svg></button>
+        <div class="play__media">
+          <img class="play__poster" src="assets/img/gra-kadr.webp" alt="Wizualizacja: Twoja marka na ekranie podczas planowania współpracy" width="1600" height="860" loading="lazy" decoding="async">
+          <canvas class="play__canvas" data-play-canvas aria-hidden="true"></canvas>
+        </div>
+        <div class="play__panel container">
+          <div class="play__copy">
+            <div class="moment is-on"><span class="moment__k">Cel</span><h3><span data-play-label>Twoja marka</span> ustala cel</h3><p>Rozpoznawalność, sprzedaż, relacje albo rekrutacja. Najpierw wybieramy, po co wchodzisz w&nbsp;sport.</p></div>
+            <div class="moment"><span class="moment__k">Widoczność</span><h3><span data-play-label>Twoja marka</span> jest tam, gdzie patrzą kibice</h3><p>Klub zyskuje partnera, a&nbsp;Ty uwagę trybun i&nbsp;kamer. Planujemy miejsca, które pracują na Twój cel.</p></div>
+            <div class="moment"><span class="moment__k">Wizerunek</span><h3><span data-play-label>Twoja marka</span> gra w&nbsp;swoim stylu</h3><p>Wybieramy sport i&nbsp;ludzi, którzy pasują do charakteru firmy. Kibic ma poczuć, że to się łączy.</p></div>
+            <div class="moment"><span class="moment__k">Relacje</span><h3><span data-play-label>Twoja marka</span> spędza dzień z&nbsp;klientami</h3><p>Wspólna runda zbliża bardziej niż kolejne spotkanie w&nbsp;biurze. Ty zapraszasz, my przygotowujemy cały dzień.</p></div>
+            <div class="moment"><span class="moment__k">Spotkania</span><h3><span data-play-label>Twoja marka</span> zaprasza na wieczór</h3><p>Wspólne oglądanie finału, spotkanie z&nbsp;zawodnikiem albo kameralna kolacja. Zajmujemy się pomysłem i&nbsp;oprawą.</p></div>
+            <div class="moment"><span class="moment__k">Kampania</span><h3><span data-play-label>Twoja marka</span> wychodzi na miasto</h3><p>Jedna historia ze sportu na billboardach, w&nbsp;wideo i&nbsp;w&nbsp;mediach społecznościowych.</p></div>
+            <div class="moment"><span class="moment__k">Wydarzenie</span><h3><span data-play-label>Twoja marka</span> otwiera galę</h3><p>Konferencja, turniej firmowy albo gala na koniec sezonu. Goście, partnerzy i&nbsp;wyniki w&nbsp;jednym miejscu.</p></div>
+          </div>
+          <div class="play__bar">
+            <div class="play__tabs" role="group" aria-label="Sceny współpracy">
+              <button class="view is-on" type="button" data-view="0" aria-pressed="true" aria-label="Cel"><i></i><span>Cel</span></button>
+              <button class="view" type="button" data-view="1" aria-pressed="false" aria-label="Widoczność"><i></i><span>Widoczność</span></button>
+              <button class="view" type="button" data-view="2" aria-pressed="false" aria-label="Wizerunek"><i></i><span>Wizerunek</span></button>
+              <button class="view" type="button" data-view="3" aria-pressed="false" aria-label="Relacje"><i></i><span>Relacje</span></button>
+              <button class="view" type="button" data-view="4" aria-pressed="false" aria-label="Spotkania"><i></i><span>Spotkania</span></button>
+              <button class="view" type="button" data-view="5" aria-pressed="false" aria-label="Kampania"><i></i><span>Kampania</span></button>
+              <button class="view" type="button" data-view="6" aria-pressed="false" aria-label="Wydarzenie"><i></i><span>Wydarzenie</span></button>
+            </div>
+            <button class="play__pause" type="button" data-play-pause aria-label="Zatrzymaj pokaz"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="pause" d="M6 4h3v12H6zM11 4h3v12h-3z"/><path class="go" d="M6 3.5v13l10-6.5z"/></svg></button>
+          </div>
+        </div>
       </div>
 
-      <div class="play__under container">
-        <div class="play__tabs" role="group" aria-label="Sceny współpracy">
-          <button class="view is-on" type="button" data-view="0" aria-pressed="true"><i></i>Cel</button>
-          <button class="view" type="button" data-view="1" aria-pressed="false"><i></i>Widoczność</button>
-          <button class="view" type="button" data-view="2" aria-pressed="false"><i></i>Wizerunek</button>
-          <button class="view" type="button" data-view="3" aria-pressed="false"><i></i>Relacje</button>
-          <button class="view" type="button" data-view="4" aria-pressed="false"><i></i>Spotkania</button>
-          <button class="view" type="button" data-view="5" aria-pressed="false"><i></i>Kampania</button>
-          <button class="view" type="button" data-view="6" aria-pressed="false"><i></i>Wydarzenie</button>
-        </div>
-        <div class="play__copy">
-          <div class="moment is-on"><div class="moment__head"><span class="moment__k">Biznes</span><h3><span data-play-label>Twoja marka</span> ustala cel</h3></div><p>Rozpoznawalność, sprzedaż, relacje albo rekrutacja. Najpierw wybieramy, po co wchodzisz w&nbsp;sport.</p></div>
-          <div class="moment"><div class="moment__head"><span class="moment__k">Sport</span><h3><span data-play-label>Twoja marka</span> jest tam, gdzie patrzą kibice</h3></div><p>Klub zyskuje partnera, a&nbsp;Ty uwagę trybun i&nbsp;kamer. Planujemy miejsca, które pracują na Twój cel.</p></div>
-          <div class="moment"><div class="moment__head"><span class="moment__k">Biznes + sport</span><h3><span data-play-label>Twoja marka</span> gra w&nbsp;swoim stylu</h3></div><p>Wybieramy sport i&nbsp;ludzi, którzy pasują do charakteru firmy. Kibic ma poczuć, że to się łączy.</p></div>
-          <div class="moment"><div class="moment__head"><span class="moment__k">Biznes + sport</span><h3><span data-play-label>Twoja marka</span> zabiera klientów na pokład</h3></div><p>Dzień na wodzie zbliża bardziej niż kolejne spotkanie w&nbsp;biurze. Zapraszasz klientów w&nbsp;sam środek sportu.</p></div>
-          <div class="moment"><div class="moment__head"><span class="moment__k">Event</span><h3><span data-play-label>Twoja marka</span> zaprasza na wieczór</h3></div><p>Wspólne oglądanie finału, spotkanie z&nbsp;zawodnikiem albo kameralna kolacja. Zajmujemy się pomysłem i&nbsp;oprawą.</p></div>
-          <div class="moment"><div class="moment__head"><span class="moment__k">Sport + media</span><h3><span data-play-label>Twoja marka</span> nabiera tempa</h3></div><p>Zdjęcia, wideo i&nbsp;media społecznościowe niosą współpracę dalej niż sam start.</p></div>
-          <div class="moment"><div class="moment__head"><span class="moment__k">Event + biznes</span><h3><span data-play-label>Twoja marka</span> otwiera galę</h3></div><p>Konferencja, turniej firmowy albo gala na koniec sezonu. Goście, partnerzy i&nbsp;wyniki w&nbsp;jednym miejscu.</p></div>
-        </div>
-      </div>
-
-      <div class="play__foot container">
-        <div class="play__more reveal">
+      <div class="play__foot container reveal">
+        <div class="play__more">
           <h3>Twoja dyscyplina też tu pasuje</h3>
-          <p class="play__text">To przykłady, a&nbsp;nie lista. Zaczynamy od celu i&nbsp;do niego dobieramy sport, ludzi i&nbsp;wydarzenia: od klubu z&nbsp;Twojego miasta po&nbsp;duży turniej.<small>To wizualizacja. Logo zostaje w&nbsp;Twojej przeglądarce, niczego nie wysyłamy.</small></p>
+          <p class="play__text">To przykłady, a&nbsp;nie lista. Zaczynamy od celu i&nbsp;do niego dobieramy sport, ludzi i&nbsp;wydarzenia: od klubu z&nbsp;Twojego miasta po&nbsp;duży turniej.</p>
         </div>
-        <a class="btn btn--ink play__cta reveal" href="#kontakt" data-play-cta>Porozmawiajmy o&nbsp;Twojej marce</a>
+        <a class="btn btn--ink play__cta" href="#kontakt" data-play-cta>Porozmawiajmy o&nbsp;Twojej marce</a>
       </div>
     </div>
   </div>

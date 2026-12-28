@@ -6,7 +6,7 @@ Mapa: R = gdzie wchodzi nadruk (bez ludzi i sprzętu), G = głębia (pierwszy pl
 import os,sys,cv2,numpy as np,onnxruntime as ort
 from PIL import Image
 SRC,MODEL,OUT=os.path.abspath(sys.argv[1]),os.path.abspath(sys.argv[2]),os.path.abspath(sys.argv[3])
-PLIK={'hokej':'305222295-hokej','mecz':'669680419-mecz','tenis':'605092998-tenis','zagle':'287718490-zagle','kosz':'296531608-kosz','motor':'181639981-motor','kolarz':'416790130-kolarz','sala':'129872584-sala','taras':'443892059-taras','gala':'274754553-gala'}
+PLIK={'hokej':'305222295-hokej','mecz':'669680419-mecz','tenis':'605092998-tenis','zagle':'287718490-zagle','kosz':'296531608-kosz','motor':'181639981-motor','kolarz':'416790130-kolarz','sala':'129872584-sala','taras':'443892059-taras','gala':'274754553-gala','loft':'485537866-loft','billboard':'131634302-billboard','golf':'575943369-golf'}
 ONLY=sys.argv[4:] or list(PLIK)
 W=2400
 G=lambda a,s:cv2.GaussianBlur(a.astype('float32'),(0,0),s)
@@ -60,7 +60,7 @@ def hokej():
 
 def mecz():
     c=load('mecz');a=np.zeros(c.shape[:2],'float32');a[:,800:]=net(c[:,800:]);h,s,v=hsv(c)
-    band=poly(c,[(-5,530),(2005,484),(2005,588),(-5,656)],2.2,1.2)*(1-a)
+    band=poly(c,[(-5,524),(2005,478),(2005,594),(-5,662)],1,1.2)*(1-a)
     pan=poly(c,[(800,186),(1066,182),(1068,262),(797,267)],1.2,1.2)*(1-sm(G(v,1),.26,.36))
     y,_=grid(c);board=poly(c,[(740,10),(1110,10),(1110,300),(740,300)],2,1.2)
     seats=(1-sm(h,30,38))*sm(s,.2,.34)*(1-sm(s,.42,.55))*(1-a)*(1-sm(y/1.2,500,520))*(1-board)*.75
@@ -145,5 +145,31 @@ def gala():
     p=p+glow[...,None]*np.array([.62,.32,.12],'float32')*(.35+low[...,None]*lum(c)[...,None]*14*.35)
     cr=sm(y,1385,1440)*(1-big);d=G(lum(c),1);p=p+(np.clip(d*1.9,0,.5)*(1-sm(y,1500,1800)*.45)*cr)[...,None]*np.array([.95,.62,.42],'float32')
     out('gala',vig(p,.5,.5,.6),big,np.maximum(sm(y,1400,1560),0),np.full(L.shape,.5,'float32'))
+
+def loft():
+    c=load('loft');y,x=grid(c);scr=poly(c,[(714,71),(1658,56),(1671,767),(722,781)],1)
+    inn=poly(c,[(721,78),(1651,63),(1664,760),(729,774)],1.2)
+    p=grade(c,1.85,.2,.9,(1.04,1,.96));L=lum(c);light=np.clip(L/.62,.75,1.25)[...,None]
+    p=mix(p,np.clip(light*np.array([1.0,.99,.97],'float32')*.93,0,1),inn)
+    p=p+(G(inn,150)*(1-scr)*.13)[...,None]*np.array([1,.6,.3],'float32')
+    d=np.maximum(sm(y,900,1150),0)*.8
+    out('loft',vig(p,.5,.42,.55),scr,d,np.full(L.shape,.5,'float32'))
+
+def billboard():
+    c=load('billboard');y,x=grid(c);h,s,v=hsv(c);bb=poly(c,[(319,184),(1689,437),(1691,961),(307,778)],1)
+    vio=sm(h,225,245)*(1-sm(h,325,340));p=mix(c,np.dstack([c[...,0],c[...,1]*1.02,c[...,2]*.74]),G(vio,2))
+    p=grade(p,1.12,.2,.95,(1.04,1,.98));p=mix(p,p*0+np.array([.08,.05,.03],'float32'),bb)
+    p=p+((G(bb,60)*.16+G(bb,200)*.16)*(1-bb))[...,None]*np.array([.8,.7,.6],'float32')
+    out('billboard',vig(p,.5,.5,.6),bb,sm(y,1050,1500),np.full(y.shape,.5,'float32'))
+
+def golf():
+    c=load('golf');a=net(c);y,x=grid(c);h,s,v=hsv(c)
+    sky=(1-sm(y,380,520))*(1-a)*sm(v,.45,.6);p=mix(c,desat(c,.45)*np.array([1.02,1,.97],'float32'),sky)
+    p=grade(p,1.22,.22,.88)
+    ax=1500+(y-70)*-.012;u=(x-ax)/9;pole=np.clip((1-np.abs(u))*6,0,1)*sm(y,66,70)*(1-sm(y,1236,1240))
+    shade=(.34+.6*np.exp(-((u+.35)/.38)**2))[...,None]*np.array([.98,.97,.95],'float32')
+    p=mix(p,shade,G(pole,.8));foot=np.exp(-(((x-1486)/46)**2+((y-1238)/9)**2))*.6;p=p*(1-foot[...,None]*(1-pole[...,None]))
+    fl=poly(c,[(1498,20),(2290,20),(2290,680),(1490,680)],4)
+    out('golf',vig(p,.5,.5,.62),(fl>.02).astype('float32'),np.maximum(depth(a)*.55,sm(x,1330,1420)*.5),np.full(y.shape,.5,'float32'))
 
 for n in ONLY: globals()[n]()
