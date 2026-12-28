@@ -723,16 +723,15 @@ h1, h2, h3 { margin: 0; }
    ========================================================= */
 .contact.container {
   padding: 100px 28px;
-  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 64px;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: 40px 64px;
 }
-.contact__info { flex: 1 1 420px; display: flex; flex-direction: column; gap: 28px; }
+.contact__info { display: flex; flex-direction: column; gap: 28px; }
 .contact__lead { max-width: 420px; font-size: 18px; color: rgba(255, 255, 255, .8); }
 .contact__direct { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .contact__mail { font-family: var(--font-body); font-size: 28px; font-weight: 500; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .contact__mail:hover { color: var(--accent); }
 .contact__tel { font-size: 16px; color: rgba(255, 255, 255, .8); }
 .contact__tel:hover { color: #FFFFFF; }
-.contact__next { margin-top: 12px; }
 .contact__next-label { display: block; color: rgba(255, 255, 255, .7); margin-bottom: 8px; }
 .steps { font-size: 15px; border-bottom: 1px solid rgba(255, 255, 255, .12); }
 .steps li { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(255, 255, 255, .12); }
@@ -744,10 +743,14 @@ h1, h2, h3 { margin: 0; }
 }
 
 .contact__card {
-  flex: 1 1 540px; min-width: 0;
+  grid-column: 2; grid-row: 1 / span 2;   /* na komputerze obok, na mniejszych ekranach między Łukaszem a „Co dalej” */
   background: #FFFFFF; color: var(--ink);
   border-radius: 24px;
   padding: 40px;
+}
+@media (max-width: 1179.98px) {
+  .contact.container { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .contact__card { grid-column: auto; grid-row: auto; }
 }
 .form { display: flex; flex-direction: column; gap: 22px; }
 .form__who { border: 0; margin: 0; padding: 0; min-width: 0; }
@@ -910,7 +913,6 @@ h1, h2, h3 { margin: 0; }
   .band__content { padding: 48px 40px 40px; }
 
 
-  .contact__card { flex-basis: 100%; }
 }
 
 /* =========================================================
@@ -1004,7 +1006,8 @@ h1, h2, h3 { margin: 0; }
   .stage__title { font-size: 44px; }
 
   .contact.container { padding: 64px 12px 12px; gap: 40px; }
-  .contact__info { padding-inline: 8px; flex-basis: 100%; min-width: 0; }
+  .contact__info { padding-inline: 8px; }
+  .contact__next { padding: 0 8px 28px; }
   .contact__mail { font-size: 24px; }
   .contact__card { padding: 24px 20px; border-radius: 20px; }
   .form__grid { grid-template-columns: 1fr; }
