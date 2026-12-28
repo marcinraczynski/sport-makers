@@ -66,6 +66,7 @@ def mecz():
     seats=(1-sm(h,30,38))*sm(s,.2,.34)*(1-sm(s,.42,.55))*(1-a)*(1-sm(y/1.2,500,520))*(1-board)*.75
     p=mix(c,desat(c,.15),seats)**1.22;gr=sm(h,70,85)*(1-sm(h,140,150))*(1-a);p=mix(p,desat(p,.72)*np.array([1.05,.88,.9],'float32'),gr)
     p=mix(p,p*0+np.array([.1,.06,.05],'float32'),band)
+    p=mix(p,p*0+np.array([.93,.9,.88],'float32'),band*poly(c,[(-5,635),(2405,580),(2405,650),(-5,719)],1))   # pod jasną bandą jasny podkład: brak ciemnej obwódki przy sylwetkach
     p=desat(p,.84);out('mecz',vig(p*.94,.5,.45,.6),np.maximum(band,pan),depth(np.maximum(a,board)),np.full(a.shape,.5,'float32'))
 
 def tenis():
