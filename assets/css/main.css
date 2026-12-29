@@ -668,6 +668,8 @@ h1, h2, h3 { margin: 0; }
   scroll-padding-left: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  /* miejsce na O wystające nad oś, inaczej przewijanie je ucina */
+  padding-top: 16px; margin-top: -16px;
 }
 .process__viewport::-webkit-scrollbar { display: none; }
 .stage { scroll-snap-align: start; }
